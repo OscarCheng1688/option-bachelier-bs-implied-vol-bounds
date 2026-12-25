@@ -178,7 +178,7 @@ lemma blackTV_strictMonoOn (x : ℝ) : StrictMonoOn (blackTV x) (Ici 0) := by
   exact (hasDerivAt_blackTV x (Set.mem_Ioi.mp hv)).hasDerivWithinAt
 
 lemma blackTV_pos (x : ℝ) {v : ℝ} (hv : 0 < v) : 0 < blackTV x v := by
-  have h := blackTV_strictMonoOn x (Set.left_mem_Ici) (show v ∈ Ici (0:ℝ) from hv.le) hv
+  have h := blackTV_strictMonoOn x ((Set.mem_Ici.mpr le_rfl)) (show v ∈ Ici (0:ℝ) from hv.le) hv
   rwa [blackTV_zero] at h
 
 /-! ### The at-the-money case -/

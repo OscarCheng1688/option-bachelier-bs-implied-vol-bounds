@@ -79,10 +79,11 @@ lemma Gfun_le {w : ℝ} (hw : 0 ≤ w) : Gfun w ≤ w / Real.sqrt (1 + 1 / 12 * 
         (hasDerivAt_theta (Set.mem_Ioi.mp ht).ne' (quad_pos hβ0 t)).sub (hasDerivAt_Gfun t)
       exact h.hasDerivWithinAt
     · have := exp_le_theta_deriv t hβ0 le_rfl
-      try beta_reduce
+      show 0 ≤ 1 / ((1 + 1 / 12 * t ^ 2) * Real.sqrt (1 + 1 / 12 * t ^ 2)) -
+        Real.exp (-(t ^ 2) / 8)
       linarith
   have h : (0:ℝ) / Real.sqrt (1 + 1 / 12 * (0:ℝ) ^ 2) - Gfun 0 ≤
-      w / Real.sqrt (1 + 1 / 12 * w ^ 2) - Gfun w := hmono Set.left_mem_Ici hw hw
+      w / Real.sqrt (1 + 1 / 12 * w ^ 2) - Gfun w := hmono (Set.mem_Ici.mpr le_rfl) hw hw
   rw [zero_div, Gfun_zero, sub_zero] at h
   linarith
 
@@ -159,19 +160,18 @@ lemma pointwise_quadratic (x : ℝ) {v w β : ℝ} (hβ : 0 ≤ β) (hw : 0 < w)
       first
         | exact (div_mul_cancel₀ (w ^ 2) hv2.ne').symm
         | field_simp
-    have hconc := (strictConcaveOn_log_Ioi.concaveOn).2 (Set.mem_Ioi.mpr one_pos)
-      (Set.mem_Ioi.mpr hqv) (sub_nonneg.mpr hlam1) hlam0 (sub_add_cancel 1 (w ^ 2 / v ^ 2))
-    simp only [smul_eq_mul, Real.log_one, mul_zero, zero_add, mul_one] at hconc
-    have e2 : 1 - w ^ 2 / v ^ 2 + w ^ 2 / v ^ 2 * (1 + β * v ^ 2) = 1 + β * w ^ 2 := by
-      have : w ^ 2 / v ^ 2 * (1 + β * v ^ 2) = w ^ 2 / v ^ 2 + β * (w ^ 2 / v ^ 2 * v ^ 2) := by
-        ring
-      rw [this, ← hw2]
-      ring
-    rw [e2] at hconc
+    have hconc : (1 - w ^ 2 / v ^ 2) • Real.log 1 + (w ^ 2 / v ^ 2) • Real.log (1 + β * v ^ 2) ≤
+        Real.log ((1 - w ^ 2 / v ^ 2) • (1:ℝ) + (w ^ 2 / v ^ 2) • (1 + β * v ^ 2)) :=
+      (strictConcaveOn_log_Ioi.concaveOn).2 (Set.mem_Ioi.mpr one_pos)
+        (Set.mem_Ioi.mpr hqv) (sub_nonneg.mpr hlam1) hlam0 (sub_add_cancel 1 (w ^ 2 / v ^ 2))
+    have e2 : (1 - w ^ 2 / v ^ 2) • (1:ℝ) + (w ^ 2 / v ^ 2) • (1 + β * v ^ 2) = 1 + β * w ^ 2 := by
+      simp only [smul_eq_mul]
+      linear_combination (-β) * hw2
+    rw [e2, Real.log_one, smul_zero, zero_add, smul_eq_mul] at hconc
     have h1 := mul_le_mul_of_nonneg_left hβ1 (sub_nonneg.mpr hlam1)
     have h2 := mul_le_mul_of_nonneg_left hβ2 hlam0
     have h3 : w ^ 2 / 8 = w ^ 2 / v ^ 2 * (v ^ 2 / 8) := by
-      rw [show w ^ 2 / v ^ 2 * (v ^ 2 / 8) = w ^ 2 / v ^ 2 * v ^ 2 / 8 by ring, ← hw2]
+      linear_combination hw2 / 8
     nlinarith [h1, h2, hconc, h3]
   have hexp1 : sfac x * Real.exp (-(β * x ^ 2) / 2) ≤
       (1 + β * w ^ 2) * Real.sqrt (1 + β * w ^ 2) * Real.exp (-(w ^ 2) / 8) := by

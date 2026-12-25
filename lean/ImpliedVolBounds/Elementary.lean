@@ -194,7 +194,7 @@ lemma exp_three_halves_log {q : ℝ} (hq : 0 < q) :
 
 lemma continuous_theta {β : ℝ} (hβ : 0 ≤ β) :
     Continuous fun t : ℝ => t / Real.sqrt (1 + β * t ^ 2) := by
-  refine Continuous.div continuous_id ?_ (fun t => (Real.sqrt_pos.mpr (quad_pos hβ t)).ne')
+  refine Continuous.div₀ continuous_id' ?_ (fun t => (Real.sqrt_pos.mpr (quad_pos hβ t)).ne')
   first
     | fun_prop
     | exact Real.continuous_sqrt.comp (continuous_const.add (continuous_const.mul (continuous_pow 2)))

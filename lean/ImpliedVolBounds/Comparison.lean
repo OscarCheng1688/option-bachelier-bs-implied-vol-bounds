@@ -50,7 +50,7 @@ theorem super_comparison (hc : 0 < c) (hv : 0 < v) (hρ : 0 ≤ ρ)
       (comparison_aux_continuousOn hθc) (fun w hw => comparison_aux_deriv hθpos hθd hw)
       (fun w hw => ?_)
     rw [interior_Icc] at hw
-    try beta_reduce
+    show 0 ≤ c * (npdf (x / θ w) * θ' w) - npdf (x / w) * Real.exp (-(w ^ 2) / 8)
     linarith [hineq w hw]
   have hmono : c * bachTV x (θ 0) - blackTV x 0 ≤ c * bachTV x (θ v) - blackTV x v :=
     hD ⟨le_rfl, hv.le⟩ ⟨hv.le, le_rfl⟩ hv.le
@@ -78,7 +78,7 @@ theorem sub_comparison (hc : 0 < c) (hv : 0 < v) (hρ : 0 ≤ ρ)
       (comparison_aux_continuousOn hθc) (fun w hw => comparison_aux_deriv hθpos hθd hw)
       (fun w hw => ?_)
     rw [interior_Icc] at hw
-    try beta_reduce
+    show c * (npdf (x / θ w) * θ' w) - npdf (x / w) * Real.exp (-(w ^ 2) / 8) ≤ 0
     linarith [hineq w hw]
   have hanti : c * bachTV x (θ v) - blackTV x v ≤ c * bachTV x (θ 0) - blackTV x 0 :=
     hD ⟨le_rfl, hv.le⟩ ⟨hv.le, le_rfl⟩ hv.le
