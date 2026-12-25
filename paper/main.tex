@@ -50,8 +50,9 @@ an explicit and strike-uniform version of the small-maturity expansion of Grunsp
 strike-uniform constant $1/384$ can be lowered to $1/640$, and $1/640$ is optimal. The proofs use vega
 representations that turn the implied-volatility relation into a separable differential
 equation, and a comparison principle for its sub- and super-solutions. The comparison
-principle and the bounds for the implied-volatility equation (Theorems 3.1--3.6) are formalized
-in Lean~4 with Mathlib.
+principle, existence and uniqueness for the implied-volatility equation, Theorems 3.1--3.6
+(without the strictness and equality statements of Theorems 3.1 and 3.2) and Theorem 3.9
+(including the optimality of $1/640$) are formalized in Lean~4 with Mathlib.
 \end{abstract}
 
 \maketitle
@@ -123,9 +124,9 @@ data is made. The method (Section~\ref{sec:prelim}) is elementary: differentiati
 formulas in the volatility turns the identity of prices into the separable equation
 $S(x)\,\varphi(x/\rho)\,\rho'=\varphi(x/v)\,e^{-v^2/8}$ for the normalised Bachelier volatility
 $\rho=\sN\sqrt T/L$ as a function of $v$, and explicit sub- and super-solutions of this
-equation give the bounds. The comparison principle and Theorems~\ref{thm:upper}--\ref{thm:uniform}
-(in the integral form of Lemma~\ref{lem:ivp}) are formalized in Lean~4 \cite{mathlib}; see
-Section~\ref{sec:formal}.
+equation give the bounds. The comparison principle, Lemma~\ref{lem:ivp}(b),
+Theorems~\ref{thm:upper}--\ref{thm:uniform} and Theorem~\ref{thm:sharp4} (in the integral form of
+Lemma~\ref{lem:ivp}) are formalized in Lean~4 \cite{mathlib}; see Section~\ref{sec:formal}.
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -693,11 +694,17 @@ If $H(s)>0$, Steps 3, 2, 5 and 4 give
 Thus \eqref{eq:sharpred} holds for all $s>0$, and Lemma~\ref{lem:comp}(a) gives
 $\rho\le\theta(v)$, i.e.\ $R\le g(v)=1-\kappa v^2+v^4/640$.
 
-\emph{Optimality.} At $x=0$, $c_2(0)=1/24$ and, by Remark~\ref{rem:atm},
-$R=G(v)/v=\sum_{n\ge0}\frac{(-1)^nv^{2n}}{8^n\,n!\,(2n+1)}
-=1-\frac{v^2}{24}+\frac{v^4}{640}-\frac{v^6}{21504}+\cdots$. For $0<v\le1$ the terms decrease
-in absolute value, so $v^{-4}\bigl(R-1+v^2/24\bigr)\ge\frac1{640}-\frac{v^2}{21504}$, which tends to
-$\frac1{640}$ as $v\to0$.
+\emph{Optimality.} At $x=0$, $c_2(0)=1/24$ and, by Remark~\ref{rem:atm}, $R=G(v)/v$. For
+$u\ge0$ we have $e^{-u}\le1-u+u^2/2$ (the difference vanishes at $u=0$ and has derivative
+$u-1+e^{-u}\ge0$), hence $f(u)=e^{-u}-(1-u+u^2/2-u^3/6)$ satisfies $f(0)=0$ and
+$f'(u)=1-u+u^2/2-e^{-u}\ge0$, i.e.\ $e^{-u}\ge1-u+u^2/2-u^3/6$. Taking $u=w^2/8$ and integrating
+over $w\in[0,v]$ gives
+\[
+  G(v)\;\ge\;v-\frac{v^3}{24}+\frac{v^5}{640}-\frac{v^7}{21504}\qquad(v\ge0)
+\]
+(the first four terms of $G(v)=\sum_{n\ge0}\frac{(-1)^nv^{2n+1}}{8^n\,n!\,(2n+1)}$). Hence
+$v^{-4}\bigl(R(0,v)-1+v^2/24\bigr)\ge\frac1{640}-\frac{v^2}{21504}$ for every $v>0$, which tends to
+$\frac1{640}$ as $v\to0$. Together with the upper bound, $\sup_{x,v}v^{-4}(R-1+c_2v^2)=1/640$.
 \end{proof}
 
 \begin{remark}
@@ -725,8 +732,9 @@ Paper & Lean declaration & Extent\\
 \midrule
 Lemma~\ref{lem:tv} & --- & paper only\\
 Lemma~\ref{lem:ivp}(a) & \texttt{bachTV\_strictMonoOn}, \texttt{blackTV\_strictMonoOn} & strict monotonicity\\
-Lemma~\ref{lem:ivp}(b)--(d) & --- & paper only\\
-Remark~\ref{rem:atm} & \texttt{atm\_solution} & formalized\\
+Lemma~\ref{lem:ivp}(b) & \texttt{exists\_solution}, \texttt{solution\_unique}, \texttt{existsUnique\_solution} & formalized\\
+Lemma~\ref{lem:ivp}(c),(d) & --- & paper only\\
+Remark~\ref{rem:atm} & \texttt{atm\_solution}, \texttt{atm\_eq\_Gfun} & formalized\\
 Lemma~\ref{lem:comp} & \texttt{super\_comparison}, \texttt{sub\_comparison} & formalized\\
 Lemma~\ref{lem:elem} & \texttt{sinh\_le\_mul\_exp\_sq}, \texttt{log\_sfac\_le}, \texttt{betaU\_le} & formalized\\
 Lemma~\ref{lem:elem2} (iv),(v) & --- & paper only\\
@@ -739,30 +747,40 @@ Theorem~\ref{thm:mono} & \texttt{ratio\_strictAnti} & formalized\\
 Theorem~\ref{thm:uniform} & \texttt{upper\_bound\_taylor}, \texttt{lower\_bound\_taylor}, \texttt{taylor\_bounds}, \texttt{taylor\_remainder} & formalized\\
 Corollary~\ref{cor:inverse} & --- & paper only\\
 Theorem~\ref{thm:strike} & --- & paper only\\
-Lemma~\ref{lem:elem2} (vii), \eqref{eq:pade} & --- & paper only\\
-Theorem~\ref{thm:sharp4} & --- & paper only\\
+Lemma~\ref{lem:elem2} (vii), \eqref{eq:pade} & \texttt{sq\_one\_add\_log\_sfac\_le}, \texttt{pade\_upper} & formalized\\
+Theorem~\ref{thm:sharp4} & \texttt{upper\_bound\_sharp}, \texttt{sharp\_remainder}, \texttt{sharp\_remainder\_640}, \texttt{Gfun\_ge\_septic}, \texttt{sharp\_atm\_lower}, \texttt{sharp\_constant\_optimal}, \texttt{sharp\_constant\_sSup} & formalized\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent\emph{Differences between the Lean and the paper statements.}
-(1) The Lean theorems are statements about solutions $\rho\ge0$ of \eqref{eq:ivp}; the
-identification of such $\rho$ with $\sN\sqrt T/L$ (Lemmas~\ref{lem:tv}, \ref{lem:ivp}(b),(c)) is
-proved in the paper only. Theorem~\ref{thm:mono} is stated in Lean for two solutions
+(1) The Lean theorems are statements about solutions $\rho\ge0$ of \eqref{eq:ivp}. Their
+existence and uniqueness (Lemma~\ref{lem:ivp}(b)) are formalized; the identification of the
+solution with $\sN\sqrt T/L$ (Lemmas~\ref{lem:tv}, \ref{lem:ivp}(c)) is proved in the paper only. Theorem~\ref{thm:mono} is stated in Lean for two solutions
 $\rho_1,\rho_2$ of \eqref{eq:ivp} at $v_1<v_2$.
 (2) Bounds on $R$ are stated for $\rho=Rv$, e.g.\ \texttt{upper\_bound} proves
 $\rho\le v/\sqrt{1+\beta(x)v^2}$, and Theorem~\ref{thm:uniform} is stated as
 $v(1-c_2v^2)\le\rho\le v(1-c_2v^2+\frac32c_2^2v^4)$ and $0\le\rho-v(1-c_2v^2)\le v^5/384$ with
-$c_2=$ \texttt{betaU x / 2}; this is equivalent since $v>0$.
+$c_2=$ \texttt{betaU x / 2}; this is equivalent since $v>0$. Likewise Theorem~\ref{thm:sharp4}
+is stated as $\rho\le v(1-c_2v^2+v^4/640)$ (\texttt{upper\_bound\_sharp}) and
+$0\le\rho-v(1-c_2v^2)\le\min\{\frac32c_2^2,\frac1{640}\}v^5$ (\texttt{sharp\_remainder}), and its
+optimality part as
+$\sup\{(\rho-v(1-c_2(x)v^2))/v^5:\ x\in\R,\ v>0,\ \rho\ge0\text{ solves \eqref{eq:ivp}}\}=1/640$
+(\texttt{sharp\_constant\_sSup}, with \texttt{sSup} of a set of reals), which is the supremum in
+Theorem~\ref{thm:sharp4} because $R=\rho/v$.
 (3) The strict inequalities of Remark~\ref{rem:sharp}(d) and the equality case of
 Theorem~\ref{thm:lowerG} are not formalized.
 (4) No external result enters as a hypothesis: the mean value theorem, the fundamental theorem of
 calculus, the derivatives of the elementary functions and the power series of $\sinh$ and $\exp$
 are taken from Mathlib. In the proof of Lemma~\ref{lem:elem2}(vi) the Lean version uses the bound
-$F(\varepsilon)\ge-\varepsilon^2/6$ ($\varepsilon>0$) instead of the limit $F(0+)=0$.
-A non-vacuity check (\texttt{atm\_solution} and \texttt{example}s applying
-\texttt{ratio\_strictAnti} and \texttt{lower\_bound\_taylor} at $x=0$) shows that the hypotheses
-are satisfiable.
+$F(\varepsilon)\ge-\varepsilon^2/6$ ($\varepsilon>0$) instead of the limit $F(0+)=0$, and similarly
+$F_2(\varepsilon)\ge-\varepsilon^2/6$ instead of $F_2(0+)=0$ in the proof of
+Lemma~\ref{lem:elem2}(vii). The existence part of Lemma~\ref{lem:ivp}(b) is proved in Lean with
+the intermediate value theorem and $A(x,\rho)\ge(\rho-1)\varphi(x)$ ($\rho\ge1$), as in the paper.
+By \texttt{existsUnique\_solution} the hypotheses of all Lean theorems are satisfiable for every
+$x$ and $v>0$; in addition, \texttt{example}s apply \texttt{ratio\_strictAnti},
+\texttt{lower\_bound\_taylor} and \texttt{upper\_bound\_sharp} at $x=0$ and
+\texttt{upper\_bound\_sharp} at $x=1$, $v=1$.
 
 \section{Numerical experiments}\label{sec:num}
 
@@ -803,9 +821,8 @@ an error of order $v^2$ (last block of the script).
 have not determined the $x$-dependent coefficient of $v^4$ in the expansion of $R(x,v)$ as
 $v\to0$, nor optimal strike-uniform bounds at higher orders.
 (2) The bounds are not sharp as $v\to\infty$ (Remark~\ref{rem:sharp}(b)).
-(3) Lemma~\ref{lem:tv}, Lemma~\ref{lem:ivp}(b)--(d), Lemma~\ref{lem:elem2}(iv),(v),
-Lemma~\ref{lem:elem2}(vii), Corollary~\ref{cor:inverse} and Theorems~\ref{thm:strike} and
-\ref{thm:sharp4} are not formalized. A formal proof of
+(3) Lemma~\ref{lem:tv}, Lemma~\ref{lem:ivp}(c),(d), Lemma~\ref{lem:elem2}(iv),(v),
+Corollary~\ref{cor:inverse} and Theorem~\ref{thm:strike} are not formalized. A formal proof of
 Theorem~\ref{thm:strike} along the lines above needs the differentiability of
 $w\mapsto\rho(x,w)$ (Lemma~\ref{lem:ivp}(d)) in Lean.
 (4) The results concern the two pricing formulas only (zero rate or forward prices, no dividends

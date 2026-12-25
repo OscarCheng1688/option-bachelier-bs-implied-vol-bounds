@@ -33,18 +33,18 @@ data is used.
 ## Status
 
 Lean: the last passing cloud build with the current Lean code is
-[run 51742079514](https://github.com/OscarCheng1688/option-bachelier-bs-implied-vol-bounds/actions/runs/51742079514)
+[run 51832146941](https://github.com/OscarCheng1688/option-bachelier-bs-implied-vol-bounds/actions/runs/51832146941)
 (build pass, no forbidden constructs, standard axioms only); see `CLAIMS.md` for the exact
 correspondence between paper statements and Lean declarations.
 
 | ID | Statement | Complete proof in paper | Lean | Review |
 |----|-----------|-------------------------|------|--------|
 | C1 | Time-value representations (Lemma 2.1) | yes | not formalized (paper only) | not yet reviewed |
-| C2 | Implied-vol equation: existence, uniqueness, regularity in v (Lemma 2.2) | yes | partial (strict monotonicity only) | not yet reviewed |
-| C0 | At-the-money solution (Remark 2.3) | yes | formalized (`atm_solution`) | not yet reviewed |
+| C2 | Implied-vol equation: existence, uniqueness, regularity in v (Lemma 2.2) | yes | partial (strict monotonicity, existence and uniqueness formalized; (c), (d) paper only) | not yet reviewed |
+| C0 | At-the-money solution (Remark 2.3) | yes | formalized (`atm_solution`, `atm_eq_Gfun`) | not yet reviewed |
 | C3 | Comparison principle (Lemma 2.4) | yes | formalized | not yet reviewed |
 | C4 | Elementary inequalities (Lemma 2.5) | yes | formalized | not yet reviewed |
-| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)`, `(1 + log S)² ≤ 1 + x²/12 + x⁴/960` (Lemma 2.6) | yes | partial ((vi) and the Langevin bound formalized) | not yet reviewed |
+| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)`, `(1 + log S)² ≤ 1 + x²/12 + x⁴/960` (Lemma 2.6) | yes | partial ((vi), (vii) and the bounds (langevin), (pade) formalized; (iv), (v) paper only) | not yet reviewed |
 | C5 | Upper bound (Theorem 3.1) | yes | formalized (non-strict form) | not yet reviewed |
 | C6 | Lower bound by G (Theorem 3.2) | yes | formalized (without equality case) | not yet reviewed |
 | C7 | Quadratic lower bound (Theorem 3.3) | yes | formalized | not yet reviewed |
@@ -53,7 +53,7 @@ correspondence between paper statements and Lean declarations.
 | C10 | Uniform second-order expansion (Theorem 3.6) | yes | formalized | not yet reviewed |
 | C11 | Inverse bounds (Corollary 3.7) | yes | not formalized (paper only) | not yet reviewed |
 | C13 | Monotonicity in the strike (Theorem 3.8) | yes | not formalized (paper only) | not yet reviewed |
-| C14 | Optimal fourth-order constant 1/640 (Theorem 3.9) | yes | not formalized (paper only) | not yet reviewed |
+| C14 | Optimal fourth-order constant 1/640 (Theorem 3.9) | yes | formalized (upper bound and optimality, `Sharp.lean`, `Optimal.lean`) | not yet reviewed |
 
 "Formalized" refers to the statement about solutions of the implied-volatility equation
 `S(x) A(x, ρ) = B(x, v)`; its identification with implied volatilities (Lemmas 2.1–2.2) is in
@@ -63,7 +63,8 @@ the paper only.
 
 * `paper/` — `main.tex`, `refs.bib`, `main.pdf`.
 * `lean/` — Lean 4 project (`ImpliedVolBounds/Basic.lean`, `Elementary.lean`,
-  `Comparison.lean`, `Bounds.lean`, `Monotone.lean`, `Langevin.lean`, `Taylor.lean`), `claims.txt`.
+  `Comparison.lean`, `Bounds.lean`, `Monotone.lean`, `Langevin.lean`, `Taylor.lean`, `Sharp.lean`,
+  `Optimal.lean`), `claims.txt`.
 * `numerics/check_bounds.py` — multiple-precision sanity checks (not proofs), synthetic
   parameters.
 
