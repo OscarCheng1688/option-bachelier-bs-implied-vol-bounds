@@ -47,12 +47,16 @@ show that the second-order Taylor polynomial is a lower bound:
   \qquad(x\in\R,\ v>0),
 \]
 an explicit and strike-uniform version of the small-maturity expansion of Grunspan. The
-strike-uniform constant $1/384$ can be lowered to $1/640$, and $1/640$ is optimal. The proofs use vega
+strike-uniform constant $1/384$ can be lowered to $1/640$, and $1/640$ is optimal. For each
+strike, the fourth-order polynomial of the formal expansion is also an upper bound:
+$R\le1-\frac{\beta(x)}2v^2+c_4(x)v^4$ for all $v>0$, with an explicit $c_4(x)\in[0,1/640]$; this
+proof uses polynomial inequalities verified in exact rational arithmetic. The proofs use vega
 representations that turn the implied-volatility relation into a separable differential
 equation, and a comparison principle for its sub- and super-solutions. The comparison
 principle, existence, uniqueness and regularity of solutions of the implied-volatility equation,
 Theorems 3.1--3.6, Corollary 3.7, the monotonicity in the strike (Theorem 3.8) and Theorem 3.9
-(including the optimality of $1/640$) are formalized in Lean~4 with Mathlib.
+(including the optimality of $1/640$) are formalized in Lean~4 with Mathlib; the fourth-order
+bound with $c_4(x)$ (Theorem 3.11) is not formalized.
 \end{abstract}
 
 \maketitle
@@ -123,6 +127,12 @@ Let $\beta(x)=2\ln S(x)/x^2$ ($\beta(0)=1/12$) and $G(v)=\int_0^v e^{-w^2/8}\,dw
   optimal strike-uniform constant (the $v^4$-coefficient of $G(v)/v$). The proof uses the
   super-solution $w\mapsto w(1-\frac12\beta(x)w^2+w^4/640)$ and the scalar inequality
   $(1+\ln S(x))^2\le1+x^2/12+x^4/960$ (Lemma~\ref{lem:elem2}(vii)).
+\item Theorem~\ref{thm:c4}: for every $x$ the fourth-order polynomial of the formal small-$v$
+  expansion is an upper bound, $R\le1-c_2(x)v^2+c_4(x)v^4$ for all $v>0$, with an explicit
+  $c_4(x)\in[0,1/640]$; together with Theorem~\ref{thm:uniform},
+  $1-c_2v^2\le R\le1-c_2v^2+c_4v^4$. The proof uses the super-solution
+  $w(1-c_2w^2+c_4w^4)$, a new scalar inequality for $\ln S(x)$ (Lemma~\ref{lem:elem2}(viii)) and
+  polynomial inequalities verified in exact rational arithmetic.
 \end{itemize}
 All results concern the Black and Bachelier pricing \emph{formulas}; no statement about market
 data is made. The method (Section~\ref{sec:prelim}) is elementary: differentiating both pricing
@@ -131,7 +141,7 @@ $S(x)\,\varphi(x/\rho)\,\rho'=\varphi(x/v)\,e^{-v^2/8}$ for the normalised Bache
 $\rho=\sN\sqrt T/L$ as a function of $v$, and explicit sub- and super-solutions of this
 equation give the bounds. All lemmas, theorems and corollaries of Sections~\ref{sec:prelim}
 and~\ref{sec:main} except Lemma~\ref{lem:tv} and Lemma~\ref{lem:ivp}(c), which concern the explicit
-pricing formulas, are formalized in Lean~4 \cite{mathlib}, in the integral form of
+pricing formulas, Lemma~\ref{lem:elem2}(viii) and Theorem~\ref{thm:c4}, are formalized in Lean~4 \cite{mathlib}, in the integral form of
 Lemma~\ref{lem:ivp}; see Section~\ref{sec:formal}.
 
 \section{Preliminaries}\label{sec:prelim}
@@ -301,6 +311,7 @@ $c_2(x)=\beta(x)/2=\ln S(x)/x^2$ ($c_2(0)=1/24$),
   3c_2(x)+\tfrac32\,x^2c_2(x)^2\;\ge\;\tfrac18 .
 \]
 \item[(vii)] $\bigl(1+\ln S(x)\bigr)^2\le1+\dfrac{x^2}{12}+\dfrac{x^4}{960}$ for all $x$.
+\item[(viii)] With $\ell=\ln S(x)$: $\dfrac{x^2}{4}\,(3\ell+5)\le\ell\,(5\ell^2+24\ell+30)$ for all $x$.
 \end{enumerate}
 \end{lemma}
 
@@ -381,6 +392,46 @@ nonnegative because
 \]
 Hence $F_2'\ge0$ and $F_2\ge0$ on $(0,\infty)$, i.e.\ $1+f(y)\le\sqrt{Q(y)}$. With $y=|x|/2$
 ($y^2/3=x^2/12$, $y^4/60=x^4/960$) and $1+f(y)>0$ this is (vii).
+
+(viii) With $y=|x|/2$ we must show $\Phi(y,f(y))\ge0$ for $y>0$, where
+$\Phi(y,\phi)=\phi(5\phi^2+24\phi+30)-y^2(3\phi+5)$. Put
+\[
+  T_8(y)=\frac{y^2}6-\frac{y^4}{180}+\frac{y^6}{2835}-\frac{y^8}{37800},\qquad
+  C(y)=\frac{y\,(315+14y^2)}{945+105y^2+y^4}.
+\]
+\emph{Step 1: $\coth y-1/y\ge C(y)$ for $y>0$.} After multiplication by
+$y\sinh y\,(945+105y^2+y^4)>0$ this is $E(y)\ge0$, where
+$E(y)=(y\cosh y-\sinh y)(945+105y^2+y^4)-y^2(315+14y^2)\sinh y$. Insert
+$y\cosh y-\sinh y=\sum_{N\ge1}2N\,y^{2N+1}/(2N+1)!$ and $\sinh y=\sum_{N\ge0}y^{2N+1}/(2N+1)!$ and
+put $M=2N$. The coefficient of $y^{2N+1}$ in $E$ is
+\[
+  \frac{M\,[\,945+(105M-525)(M+1)+(M-18)(M-2)(M-1)(M+1)\,]}{(2N+1)!}
+  =\frac{M(M-2)(M-4)(M-6)(M-8)}{(2N+1)!}.
+\]
+It vanishes for $N\le4$ and is positive for $N\ge5$, so $E\ge0$.
+\emph{Step 2: $f\ge T_8$ on $(0,\infty)$.} Indeed
+$(C(y)-T_8'(y))(945+105y^2+y^4)=y^9(y^2+95)/4725\ge0$, so $f'=\coth y-1/y\ge T_8'$, and
+$f(0+)=T_8(0)=0$.
+\emph{Step 3: monotonicity in $\phi$.} We have $\partial_\phi\Phi=15\phi^2+48\phi+30-3y^2$ and
+$\partial_\phi^2\Phi=30\phi+48>0$ for $\phi\ge0$. Hence if $0\le\lambda\le f(y)$ and
+$\partial_\phi\Phi(y,\lambda)\ge0$, then $\Phi(y,f(y))\ge\Phi(y,\lambda)$.
+\emph{Step 4: $0<y\le2$.} Take $\lambda=T_8(y)$. Then $T_8(y)>0$ and
+$\partial_\phi\Phi(y,T_8(y))\ge30-3y^2>0$. Moreover $\Phi(y,T_8(y))=y^6p_A(y^2)$, where $p_A$ is a
+polynomial of degree $9$ with rational coefficients and $p_A(0)=1/168$. All ten Bernstein
+coefficients of $t\mapsto p_A(4t)$ on $[0,1]$ are positive (the smallest is $0.0029\ldots$), so
+$p_A>0$ on $[0,4]$.
+\emph{Step 5: $y\ge2$.} The function $f$ is convex ($f''(y)=y^{-2}-\sinh^{-2}y>0$). Hence $f'$ is
+increasing, and $f'(t)\ge\pi(a):=\max\{C(a),1-1/a\}$ for $t\ge a$ (as $\coth a>1$). Take the
+breakpoints $a_0=2<a_1<\dots<a_{24}=20$, namely $2,2.1,\dots,3$ (step $0.1$), $3.25$, $3.5$, $3.75$,
+$4$, $4.5$, $5$, $5.5$, $6$, $7$, $8$, $10$, $12$, $15$, $20$, and put $a_{25}=\infty$,
+$q_0=T_8(2)$ and $q_{i+1}=q_i+\pi(a_i)(a_{i+1}-a_i)$. By induction $f(a_i)\ge q_i$, so
+$f(y)\ge\lambda_i(y):=q_i+\pi(a_i)(y-a_i)$ on $[a_i,a_{i+1}]$. For each $i$, $q_i\ge0$, and the
+cubic $\Phi(y,\lambda_i(y))$ and the quadratic $\partial_\phi\Phi(y,\lambda_i(y))$ have rational
+coefficients, are positive at $a_i$ (and at $a_{i+1}$ for $i<24$; for $i=24$ the leading
+coefficients are positive) and have no zero in $[a_i,a_{i+1}]$ (Sturm sequences in exact
+arithmetic). By Step 3, $\Phi(y,f(y))>0$ for $y\ge2$.
+The computations of Steps 1, 2, 4 and 5 are carried out in exact rational arithmetic by
+\texttt{numerics/sixth\_order\_certificates.py}.
 \end{proof}
 
 \section{Main results}\label{sec:main}
@@ -469,6 +520,28 @@ $x=0$ to $1$ as $|x|\to\infty$, while the lower bound $G(v)/v$ does not depend o
 Theorem~\ref{thm:strike}, $R$ itself increases from $G(v)/v$ to $1$.
 (d) Strictness: for $x\ne0$ the inequalities of Theorems~\ref{thm:upper} and \ref{thm:lowerG}
 are strict (see the proofs).
+\end{remark}
+
+\begin{theorem}[fourth-order upper bound for every strike]\label{thm:c4}
+Let $c_4(x)=\frac32c_2(x)^2-\bigl(\frac18-3c_2(x)\bigr)/x^2$ for $x\ne0$ and $c_4(0)=\frac1{640}$.
+Then $0\le c_4(x)\le\min\{\frac32c_2(x)^2,\frac1{640}\}$, and for all $x\in\R$ and $v>0$
+\[
+  R(x,v)\;\le\;1-c_2(x)v^2+c_4(x)v^4 .
+\]
+\end{theorem}
+
+\begin{remark}\label{rem:c4}
+(a) Together with Theorem~\ref{thm:uniform},
+$1-c_2(x)v^2\le R(x,v)\le1-c_2(x)v^2+c_4(x)v^4$ for all $x$ and $v>0$. Since
+$c_4\le\min\{\frac32c_2^2,\frac1{640}\}$, the upper bound is at least as good as those of
+Theorems~\ref{thm:uniform} and \ref{thm:sharp4} for every $x$, and $c_4(x)<\frac32c_2(x)^2$ for
+$x\ne0$. (b) $c_4(x)$ is the $v^4$-coefficient of the formal power-series solution of
+\eqref{eq:ivp} (Section~\ref{sec:open}, item (1)), and at $x=0$ the bound is sharp to fourth order
+(Theorem~\ref{thm:sharp4}). We do not prove that $c_4(x)$ is the fourth-order Taylor coefficient of
+$R(x,\cdot)$ for $x\ne0$. (c) The proofs of Lemma~\ref{lem:elem2}(viii) and
+Theorem~\ref{thm:c4} use finitely many polynomial inequalities with rational coefficients, which are
+verified in exact rational arithmetic (Bernstein coefficients and Sturm sequences) by
+\texttt{numerics/sixth\_order\_certificates.py}; no floating-point computation enters these proofs.
 \end{remark}
 
 \section{Proofs}\label{sec:proofs}
@@ -723,6 +796,99 @@ Lemma~\ref{lem:elem2}(vii), whose two sides agree up to order $x^4$ at $x=0$. At
 coefficient $1/640$ in $\theta$ is the smallest one for which $\Lambda\ge0$ near $s=0$.
 \end{remark}
 
+\begin{proof}[Proof of Theorem~\ref{thm:c4}]
+\emph{The coefficient.} For $x\ne0$ put $\ell=\ln S(x)$, so $c_2=\ell/x^2$ and
+$c_4=(12\ell^2+24\ell-x^2)/(8x^4)$. Thus $c_4\ge0$ means $(1+\ell)^2\ge1+x^2/12$
+(Lemma~\ref{lem:elem2}(vi)), $c_4\le\frac1{640}$ means $(1+\ell)^2\le1+x^2/12+x^4/960$
+(Lemma~\ref{lem:elem2}(vii)), and $c_4\le\frac32c_2^2$, with strict inequality, means
+$c_2<\frac1{24}$, i.e.\ $\beta(x)<\frac1{12}$ (Lemma~\ref{lem:elem2}(v)).
+
+\emph{The case $x=0$.} By Remark~\ref{rem:atm}, $R=G(v)/v$. From $e^{-u}\le1-u+u^2/2$ ($u\ge0$; see
+the proof of Theorem~\ref{thm:sharp4}) with $u=w^2/8$, integrated over $[0,v]$,
+$G(v)\le v-v^3/24+v^5/640$.
+
+\emph{Step 1 (super-solution).} Let $x\ne0$, $\ell=\ln S(x)$, $k=8c_2=8\ell/x^2$, $\delta=1-3k$,
+$e=8\delta/x^2$ and $m=\frac32k^2-e=64c_4$. By Lemma~\ref{lem:elem2}(v), $0<k<\frac13$, so
+$0<\delta<1$ and $e>0$. Let $\theta(w)=w(1-c_2w^2+c_4w^4)$ and $s=w^2/8$. Then
+$\theta(w)=w\,g(s)$ and $\theta'(w)=\Theta(s)$ with
+\[
+  g(s)=1-ks+ms^2,\qquad \Theta(s)=1-3ks+5ms^2 .
+\]
+If $g>0$ and $\Theta>0$ on $[0,\infty)$, then, after taking logarithms, the hypothesis of
+Lemma~\ref{lem:comp}(a) (with $c=S(x)$) reads $J(w)\le0$ for $w\in(0,v)$, where
+\[
+  J(w)=\frac{x^2}{2w^2}\Bigl(\frac1{g(s)^2}-1\Bigr)-\ell-\ln\Theta(s)-s,
+\]
+and Lemma~\ref{lem:comp}(a) then gives $\rho\le\theta(v)$, i.e.\ the claim.
+
+\emph{Step 2 (an exact form of $J$).} We have $x^2/8=\delta/e$ and $\ell=k\delta/e$, and
+$(1-g^2)-2ks\,g^2=2es^2-2k(m+k^2)s^3+m(4k^2-m)s^4-2km^2s^5$ (here $3k^2-2m=2e$ is used).
+Hence
+\[
+  J=\frac{\delta s-(\delta/e)\,s^2Q(s)}{g(s)^2}-s-\ln\Theta(s),\qquad
+  Q(s)=k(m+k^2)-\tfrac12m(4k^2-m)\,s+km^2s^2 .
+\]
+
+\emph{Step 3 (use of Lemma~\ref{lem:elem2}(viii)).} Put
+$V(k,e)=5e^2+(3k-12k^2)e-\frac52k^3\delta$. With $y=|x|/2$ we have $k=2\ell/y^2$,
+$e=2(y^2-6\ell)/y^4$, $y^2-6\ell>0$ (as $\beta(x)<\frac1{12}$) and
+$V\,y^8/(4(y^2-6\ell))=y^2(3\ell+5)-\ell(5\ell^2+24\ell+30)$, so
+Lemma~\ref{lem:elem2}(viii) says exactly $V(k,e)\le0$. Consequences: (a) dividing by
+$\frac52k^3e>0$, $\delta/e\ge D:=2(5e+3k-12k^2)/(5k^3)$; (b) $V(k,\cdot)$ is convex with
+$V(k,0)<0$ and $V(k,\frac56k^2)=\frac{35}{36}k^4>0$, hence $e<\frac56k^2$, i.e.\
+$\mu:=m/k^2\in(\frac23,\frac32)$. By (b), $9k^2-20m<0$ and $k^2-4m<0$, so $\Theta>0$ and $g>0$ on
+$[0,\infty)$, as required in Step 1. Further $Q(0)>0$ and the discriminant of $Q$ is
+$-\frac14m^3(24k^2-m)<0$, so $Q>0$. Hence $J$ is a decreasing function of the factor $\delta/e$,
+and by (a)
+\[
+  J\le\tilde J:=\frac{\delta s-D\,s^2Q(s)}{g(s)^2}-s-\ln\Theta(s).
+\]
+
+\emph{Step 4 (scaling).} Put $\sigma=ks$. Since $e=k^2(\frac32-\mu)$ and $m=\mu k^2$,
+\[
+  g=1-\sigma+\mu\sigma^2,\quad \Theta=1-3\sigma+5\mu\sigma^2,\quad Q=k^3\hat Q(\sigma),\quad
+  \hat Q=\mu+1-\tfrac12\mu(4-\mu)\sigma+\mu^2\sigma^2,\quad D=\frac{6-(9+10\mu)k}{5k^2},
+\]
+and $\delta s=(1-3k)\sigma/k$. Substituting into $\tilde J$ gives
+\[
+  \tilde J=\frac{A(\sigma,\mu)}k+B(\sigma,\mu),\qquad
+  A=\frac{\sigma\,(1-g^2-\frac65\sigma\hat Q)}{g^2}=\frac{\sigma^2a(\sigma,\mu)}{g^2},\qquad
+  B=\frac{\sigma\,(-3+\frac{9+10\mu}5\sigma\hat Q)}{g^2}-\ln\Theta,
+\]
+with $a=\frac{4-6\mu}5-\alpha\sigma+\gamma\sigma^2-\mu^2\sigma^3$,
+$\alpha=1-\frac25\mu+\frac35\mu^2>0$, $\gamma=2\mu(1-\frac35\mu)$.
+
+\emph{Step 5 ($A\le0$).} For $\mu\ge\frac23$ the constant term of $a$ is $\le0$, and
+$\gamma^2-4\alpha\mu^2=-4\mu^2(\frac45\mu+\frac6{25}\mu^2)<0$. Hence, if $\gamma>0$,
+$\gamma\sigma^2<2\sqrt{\alpha\sigma\cdot\mu^2\sigma^3}\le\alpha\sigma+\mu^2\sigma^3$ for $\sigma>0$.
+So $a\le0$ and $A\le0$.
+
+\emph{Step 6 (the extremal $k$).} Let $e_{\max}(k)$ be the positive root of $V(k,\cdot)$ and
+$\mu_{\min}(k)=\frac32-e_{\max}(k)/k^2$, so that Step 3 says $\mu\ge\mu_{\min}(k)$. The function
+$\kappa(\mu)=4(3\mu-2)/(20\mu^2-12\mu+3)$ satisfies $V(\kappa(\mu),\kappa(\mu)^2(\frac32-\mu))=0$,
+$\kappa(\frac23)=0$, $\kappa(\frac9{10})=\frac13$ and
+$\kappa'(\mu)=-20(12\mu^2-16\mu+3)/(20\mu^2-12\mu+3)^2>0$ on $[\frac23,\frac9{10}]$. Hence
+$\mu_{\min}$ is the inverse function of $\kappa$ and is increasing on $(0,\frac13]$, and therefore
+$k\le\kappa(\mu)$ if $\mu<\frac9{10}$ (while $k<\frac13$ always). Since $A\le0$, $\tilde J=A/k+B$
+is nondecreasing in $k$ for fixed $(\sigma,\mu)$, so
+\[
+  \tilde J\le f_1(\sigma,\mu):=3A+B\quad(\mu\ge\tfrac9{10}),\qquad
+  \tilde J\le f_2(\sigma,\mu):=\frac{A}{\kappa(\mu)}+B\quad(\tfrac23<\mu<\tfrac9{10}).
+\]
+
+\emph{Step 7 (two polynomial inequalities).} We have $f_i(0,\mu)=0$, and a direct computation gives
+$g^3\Theta\,\partial_\sigma f_1=-\sigma p_1(\sigma,\mu)/10$ and
+$4(3\mu-2)\,g^3\Theta\,\partial_\sigma f_2=-p_2(\sigma,\mu)$ with polynomials $p_1,p_2$ with
+rational coefficients of degrees $(7,5)$ and $(8,6)$ in $(\sigma,\mu)$. We claim $p_1\ge0$ on
+$[0,\infty)\times[\frac9{10},\frac32]$ and $p_2\ge0$ on $[0,\infty)\times[\frac23,\frac9{10}]$.
+Write $\mu=\mu_1+(\mu_2-\mu_1)u$ with $[\mu_1,\mu_2]$ the respective interval. All Bernstein
+coefficients on $[0,1]^2$ of $(t,u)\mapsto p_i(t,\mu)$ and of $(t,u)\mapsto t^{d_i}p_i(1/t,\mu)$
+($d_i=\deg_\sigma p_i$) are nonnegative (computed in exact rational arithmetic by
+\texttt{numerics/sixth\_order\_certificates.py}, which also checks the identities of Steps 2--6
+symbolically). This proves the claim. Hence $\partial_\sigma f_i\le0$ and $f_i\le0$ for
+$\sigma\ge0$, so $J\le\tilde J\le0$ for all $w>0$, and Step 1 completes the proof.
+\end{proof}
+
 \section{Formalization}\label{sec:formal}
 
 The Lean~4 development (directory \texttt{lean/}, Mathlib \cite{mathlib} as the only
@@ -759,6 +925,8 @@ Corollary~\ref{cor:inverse} & \texttt{inverse\_bounds}, \texttt{le\_of\_Gfun\_eq
 Theorem~\ref{thm:strike} & \texttt{rho\_mono\_abs}, \texttt{rho\_strictMono\_abs}, \texttt{rho\_eq\_of\_abs\_eq}, \texttt{ratio\_tendsto\_one} & formalized\\
 Lemma~\ref{lem:elem2} (vii), \eqref{eq:pade} & \texttt{sq\_one\_add\_log\_sfac\_le}, \texttt{pade\_upper} & formalized\\
 Theorem~\ref{thm:sharp4} & \texttt{upper\_bound\_sharp}, \texttt{sharp\_remainder}, \texttt{sharp\_remainder\_640}, \texttt{Gfun\_ge\_septic}, \texttt{sharp\_atm\_lower}, \texttt{sharp\_constant\_optimal}, \texttt{sharp\_constant\_sSup} & formalized\\
+Lemma~\ref{lem:elem2} (viii) & --- & paper only\\
+Theorem~\ref{thm:c4} & --- & paper only\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -852,6 +1020,16 @@ $v\in\{10^{-2},10^{-3}\}$, the difference $c_2(x)-(1-R)/v^2$ was positive and be
 $1.6\cdot10^{-7}$ for $v=10^{-2}$ and below $1.6\cdot10^{-9}$ for $v=10^{-3}$, consistent with
 an error of order $v^2$ (last block of the script).
 
+Theorem~\ref{thm:c4} was checked independently in floating point by
+\texttt{numerics/check\_c4\_upper.py}, which computes $R$ from the integrals $A$ and $B$ of
+\eqref{eq:ivp} (mpmath, 30 digits) at the $64$ points $x\in\{0.25,0.5,1,2,3,5,8,12\}$,
+$v\in\{0.3,0.5,1,1.5,2,3,4,6\}$. The gap $1-c_2v^2+c_4v^4-R$ was positive at all points (smallest
+value $7.3\cdot10^{-9}$, at $x=12$, $v=0.3$), and $v^{-6}$ times the gap ranged in
+$[6.1\cdot10^{-6},\,4.63\cdot10^{-5}]$, below $1/21504=4.65\cdot10^{-5}$; it decreased along each
+row ($v$ increasing) and each column ($x$ increasing). The exact verifications used in the proofs of
+Lemma~\ref{lem:elem2}(viii) and Theorem~\ref{thm:c4} are in
+\texttt{numerics/sixth\_order\_certificates.py} (Remark~\ref{rem:c4}(c)).
+
 \section{Limitations and open questions}\label{sec:open}
 
 (1) Theorem~\ref{thm:sharp4} gives the optimal strike-uniform constant at order $v^4$. A formal
@@ -865,12 +1043,16 @@ script \texttt{numerics/check\_c4.py} confirms it numerically: for $x\in\{0.5,1,
 $v^{-4}(R-1+c_2v^2)-c_4(x)$ is about $-1.8\cdot10^{-6}$ at $v=0.2$ and about $-4\cdot10^{-7}$ at
 $v=0.1$, consistent with an $O(v^2)$ error. In this form $c_4\ge0$ is equivalent to
 Lemma~\ref{lem:elem2}(vi) and $c_4\le1/640$ to Lemma~\ref{lem:elem2}(vii), which explains the role
-of these two inequalities in Theorems~\ref{thm:uniform} and~\ref{thm:sharp4}. A rigorous proof of
-this expansion with an explicit remainder, and optimal strike-uniform bounds at higher orders, are
-open.
+of these two inequalities in Theorems~\ref{thm:uniform} and~\ref{thm:sharp4}. Theorem~\ref{thm:c4}
+proves the upper half $R\le1-c_2v^2+c_4v^4$ for all $x$ and $v>0$. A matching lower bound
+$R\ge1-c_2v^2+c_4v^4-Cv^6$, which would show that $c_4(x)$ is the fourth-order Taylor coefficient
+of $R(x,\cdot)$ for $x\ne0$, is open (see Section~\ref{sec:num} for numerical evidence with
+$C=1/21504$, the $v^6$-coefficient of $-G(v)/v$).
 (2) For $x\ne0$ the bounds are not sharp as $v\to\infty$ (Remark~\ref{rem:sharp}(b)).
 (3) Lemma~\ref{lem:tv} and Lemma~\ref{lem:ivp}(c), which relate the integrals $A$ and $B$ to the
-Black and Bachelier pricing formulas, and Remark~\ref{rem:sharp}(a)--(c) are not formalized.
+Black and Bachelier pricing formulas, Remark~\ref{rem:sharp}(a)--(c), Lemma~\ref{lem:elem2}(viii)
+and Theorem~\ref{thm:c4} are not formalized. The proofs of the last two rely on a script for
+exact polynomial computations (Remark~\ref{rem:c4}(c)).
 (4) The results concern the two pricing formulas only (zero rate or forward prices, no dividends
 beyond their effect on the forward).
 

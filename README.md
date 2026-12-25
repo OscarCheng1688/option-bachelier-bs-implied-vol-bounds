@@ -26,6 +26,10 @@ which depends only on `(x, v)` (Lemma 2.2), and proves bounds that hold for **al
 * Theorem 3.9: for all `x` and all `v > 0`,
   `0 ≤ R − (1 − β(x)v²/2) ≤ min{(3/8)β(x)², 1/640} v⁴`, and `1/640` is the optimal
   strike-uniform constant (it is the `v⁴`-coefficient of `G(v)/v`).
+* Theorem 3.11 (new, paper only): with `c₂ = β/2`, `c₄(x) = (3/2)c₂(x)² − (1/8 − 3c₂(x))/x²` (`c₄(0) = 1/640`, `0 ≤ c₄ ≤ min{(3/2)c₂², 1/640}`),
+  `R(x,v) ≤ 1 − c₂(x)v² + c₄(x)v⁴` for all `x` and all `v > 0`; together with Theorem 3.6, `1 − c₂v² ≤ R ≤ 1 − c₂v² + c₄v⁴`.
+  The proof reduces a super-solution inequality to polynomial inequalities that are verified in exact rational arithmetic
+  (`numerics/sixth_order_certificates.py`).
 
 All statements are about the Black and Bachelier pricing formulas (pure mathematics); no market
 data is used.
@@ -44,7 +48,7 @@ correspondence between paper statements and Lean declarations.
 | C0 | At-the-money solution (Remark 2.3) | yes | formalized (`atm_solution`, `atm_eq_Gfun`) | reviewed (31295b0, e5151f7): no errors found |
 | C3 | Comparison principle (Lemma 2.4) | yes | formalized (also a strict form) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
 | C4 | Elementary inequalities (Lemma 2.5) | yes | formalized | reviewed (31295b0, e5151f7): no errors found |
-| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)`, `(1 + log S)² ≤ 1 + x²/12 + x⁴/960` (Lemma 2.6) | yes | formalized | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
+| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)`, `(1 + log S)² ≤ 1 + x²/12 + x⁴/960`, and (viii) (Lemma 2.6) | yes | formalized except (viii) (paper only) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed; (viii) new, not yet reviewed |
 | C5 | Upper bound (Theorem 3.1) | yes | formalized (including the strict form for x ≠ 0) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
 | C6 | Lower bound by G (Theorem 3.2) | yes | formalized (including the equality case) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
 | C7 | Quadratic lower bound (Theorem 3.3) | yes | formalized | reviewed (31295b0, e5151f7): no errors found |
@@ -54,6 +58,7 @@ correspondence between paper statements and Lean declarations.
 | C11 | Inverse bounds (Corollary 3.7) | yes | formalized | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
 | C13 | Monotonicity in the strike (Theorem 3.8) | yes | formalized (`Strike.lean`, `StrikeStrict.lean`) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
 | C14 | Optimal fourth-order constant 1/640 (Theorem 3.9) | yes | formalized (upper bound and optimality, `Sharp.lean`, `Optimal.lean`) | reviewed (31295b0, e5151f7): no errors found |
+| C15 | Fourth-order upper bound `R ≤ 1 − c₂(x)v² + c₄(x)v⁴` for every strike (Theorem 3.11) | yes (uses polynomial inequalities verified in exact rational arithmetic, `numerics/sixth_order_certificates.py`) | paper only | new, not yet reviewed |
 
 "Formalized" refers to the statement about solutions of the implied-volatility equation
 `S(x) A(x, ρ) = B(x, v)`, whose unique solvability (Lemma 2.2(b)) is formalized; its
