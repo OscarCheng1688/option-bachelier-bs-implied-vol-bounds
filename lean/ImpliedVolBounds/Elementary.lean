@@ -79,7 +79,7 @@ lemma sfac_zero : sfac 0 = 1 := by simp [sfac]
 lemma sfac_of_ne {x : ℝ} (hx : x ≠ 0) : sfac x = Real.sinh (|x| / 2) / (|x| / 2) := by
   unfold sfac
   rw [if_neg hx]
-  rcases le_or_lt 0 x with h | h
+  rcases le_or_gt 0 x with h | h
   · rw [abs_of_nonneg h]
   · rw [abs_of_neg h, neg_div, Real.sinh_neg, neg_div_neg_eq]
 

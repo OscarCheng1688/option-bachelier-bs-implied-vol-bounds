@@ -72,7 +72,7 @@ lemma hasDerivAt_D (x : ℝ) {r t : ℝ} (hr0 : 0 < r) (ht : 0 < t) :
 lemma continuous_D (x r : ℝ) :
     Continuous (fun s => sfac x * bachTV x (r * s) - blackTV x s) := by
   have h1 : Continuous fun s : ℝ => bachTV x (r * s) :=
-    (continuous_bachTV x).comp (continuous_mul_left r)
+    (continuous_bachTV x).comp (continuous_const_mul r)
   exact (continuous_const.mul h1).sub (continuous_blackTV x)
 
 /-- **Theorem 3.5.** For fixed `x`, `v ↦ ρ(x, v) / v` is strictly decreasing on `(0, ∞)`. -/

@@ -83,7 +83,8 @@ lemma Gfun_le {w : ℝ} (hw : 0 ≤ w) : Gfun w ≤ w / Real.sqrt (1 + 1 / 12 * 
         Real.exp (-(t ^ 2) / 8)
       linarith
   have h : (0:ℝ) / Real.sqrt (1 + 1 / 12 * (0:ℝ) ^ 2) - Gfun 0 ≤
-      w / Real.sqrt (1 + 1 / 12 * w ^ 2) - Gfun w := hmono (Set.mem_Ici.mpr le_rfl) hw hw
+      w / Real.sqrt (1 + 1 / 12 * w ^ 2) - Gfun w :=
+    hmono (show (0:ℝ) ∈ Ici (0:ℝ) from le_rfl) (show w ∈ Ici (0:ℝ) from hw) hw
   rw [zero_div, Gfun_zero, sub_zero] at h
   linarith
 
@@ -102,6 +103,7 @@ lemma pointwise_G (x : ℝ) {w : ℝ} (hw : 0 < w) :
     have h := one_div_le_one_div_of_le (pow_pos hG 2) hGsq
     have e : 1 / (w ^ 2 / (1 + 1 / 12 * w ^ 2)) = 1 / w ^ 2 + 1 / 12 := by
       first
+        | (rw [one_div_div, add_div, mul_div_assoc, div_self (pow_ne_zero 2 hw0), mul_one])
         | (field_simp; ring)
         | field_simp
     linarith
@@ -172,7 +174,13 @@ lemma pointwise_quadratic (x : ℝ) {v w β : ℝ} (hβ : 0 ≤ β) (hw : 0 < w)
     have h2 := mul_le_mul_of_nonneg_left hβ2 hlam0
     have h3 : w ^ 2 / 8 = w ^ 2 / v ^ 2 * (v ^ 2 / 8) := by
       linear_combination hw2 / 8
-    nlinarith [h1, h2, hconc, h3]
+    have k1 : (1 - w ^ 2 / v ^ 2) * Real.log (sfac x) +
+        w ^ 2 / v ^ 2 * (Real.log (sfac x) + v ^ 2 / 8) =
+        Real.log (sfac x) + w ^ 2 / v ^ 2 * (v ^ 2 / 8) := by ring
+    have k2 : (1 - w ^ 2 / v ^ 2) * (β * x ^ 2 / 2) +
+        w ^ 2 / v ^ 2 * (β * x ^ 2 / 2 + 3 / 2 * Real.log (1 + β * v ^ 2)) =
+        β * x ^ 2 / 2 + 3 / 2 * (w ^ 2 / v ^ 2 * Real.log (1 + β * v ^ 2)) := by ring
+    linarith [h1, h2, hconc, h3, k1, k2]
   have hexp1 : sfac x * Real.exp (-(β * x ^ 2) / 2) ≤
       (1 + β * w ^ 2) * Real.sqrt (1 + β * w ^ 2) * Real.exp (-(w ^ 2) / 8) := by
     rw [← exp_three_halves_log hq]
