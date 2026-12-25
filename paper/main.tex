@@ -142,7 +142,11 @@ $\rho=\sN\sqrt T/L$ as a function of $v$, and explicit sub- and super-solutions 
 equation give the bounds. All lemmas, theorems and corollaries of Sections~\ref{sec:prelim}
 and~\ref{sec:main} except Lemma~\ref{lem:tv} and Lemma~\ref{lem:ivp}(c), which concern the explicit
 pricing formulas, Lemma~\ref{lem:elem2}(viii) and Theorem~\ref{thm:c4}, are formalized in Lean~4 \cite{mathlib}, in the integral form of
-Lemma~\ref{lem:ivp}; see Section~\ref{sec:formal}.
+Lemma~\ref{lem:ivp}; see Section~\ref{sec:formal}. Two consequences are not stated separately in Lean: the
+infimum and supremum statements of Theorem~\ref{thm:strike}, which follow directly from the
+formalized monotonicity and limit, and, in Corollary~\ref{cor:inverse}, the existence of
+$G^{-1}(\rho)$, which uses $G(\infty)=\sqrt{2\pi}$ (the formalized statement is: $G(w)=\rho$
+implies $v\le w$).
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -513,8 +517,9 @@ $1-c_2(x)v^2+O(v^4)$, so these bounds are sharp to second order; Theorem~\ref{th
 identity at $x=0$. The lower bound $1-c_2(x)v^2$ of Theorem~\ref{thm:uniform} is sharp to second
 order for every $x$, including $x=0$, where it reads $G(v)\ge v-v^3/24$. (b) As $v\to\infty$ with $x$ fixed, $\rho(x,v)$ converges to the finite
 solution $\rho_\infty$ of $S(x)A(x,\rho_\infty)=B(x,\infty)=e^{-|x|/2}$, so $R\sim\rho_\infty/v$;
-both bounds are also of order $1/v$; for $x\ne0$ they are not sharp (for $x=0$ the lower bound is
-an identity). (c) By Lemma~\ref{lem:elem2}(v) the upper
+both bounds are also of order $1/v$. The upper bound is not sharp for any $x$ (at $x=0$ it gives
+$\rho\le v/\sqrt{1+v^2/12}\to\sqrt{12}$, while $\rho(0,v)=G(v)\to\sqrt{2\pi}$); the lower bound is
+sharp only at $x=0$, where it is an identity. (c) By Lemma~\ref{lem:elem2}(v) the upper
 bound $(1+\beta(x)v^2)^{-1/2}$ is strictly increasing in $|x|$, from $(1+v^2/12)^{-1/2}$ at
 $x=0$ to $1$ as $|x|\to\infty$, while the lower bound $G(v)/v$ does not depend on $x$; by
 Theorem~\ref{thm:strike}, $R$ itself increases from $G(v)/v$ to $1$.
@@ -1021,8 +1026,8 @@ $1.6\cdot10^{-7}$ for $v=10^{-2}$ and below $1.6\cdot10^{-9}$ for $v=10^{-3}$, c
 an error of order $v^2$ (last block of the script).
 
 Theorem~\ref{thm:c4} was checked independently in floating point by
-\texttt{numerics/check\_c4\_upper.py}, which computes $R$ from the integrals $A$ and $B$ of
-\eqref{eq:ivp} (mpmath, 30 digits) at the $64$ points $x\in\{0.25,0.5,1,2,3,5,8,12\}$,
+\texttt{numerics/check\_c4\_upper.py}, which computes $R$ from the closed-form Black and Bachelier formulas
+(\texttt{numerics/closed\_form.py}, mpmath, 80 digits) at the $64$ points $x\in\{0.25,0.5,1,2,3,5,8,12\}$,
 $v\in\{0.3,0.5,1,1.5,2,3,4,6\}$. The gap $1-c_2v^2+c_4v^4-R$ was positive at all points (smallest
 value $7.3\cdot10^{-9}$, at $x=12$, $v=0.3$), and $v^{-6}$ times the gap ranged in
 $[6.1\cdot10^{-6},\,4.63\cdot10^{-5}]$, below $1/21504=4.65\cdot10^{-5}$; it decreased along each
@@ -1039,16 +1044,20 @@ $R(x,v)=1-c_2(x)v^2+c_4(x)v^4+O(v^6)$ with
   c_4(x)=\tfrac32\,c_2(x)^2-\frac{1/8-3c_2(x)}{x^2}\quad(x\ne0),\qquad c_4(0)=\tfrac1{640}
 \]
 (this formula was pointed out in an independent review of an earlier version of this paper). The
-script \texttt{numerics/check\_c4.py} confirms it numerically: for $x\in\{0.5,1,2\}$ the difference
-$v^{-4}(R-1+c_2v^2)-c_4(x)$ is about $-1.8\cdot10^{-6}$ at $v=0.2$ and about $-4\cdot10^{-7}$ at
-$v=0.1$, consistent with an $O(v^2)$ error. In this form $c_4\ge0$ is equivalent to
+script \texttt{numerics/check\_c4.py}, which computes $R$ from the closed-form Black and
+Bachelier formulas (\texttt{numerics/closed\_form.py}, mpmath, 80 digits), confirms it
+numerically: for $x\in\{0.5,1,2,4\}$ the difference $v^{-4}(R-1+c_2v^2)-c_4(x)$ lies between
+$-1.85\cdot10^{-6}$ and $-1.32\cdot10^{-6}$ at $v=0.2$, between $-4.62\cdot10^{-7}$ and
+$-3.31\cdot10^{-7}$ at $v=0.1$, and between $-1.16\cdot10^{-7}$ and $-8.3\cdot10^{-8}$ at
+$v=0.05$; divided by $v^2$ it agrees to three digits for the three values of $v$ (for example
+$-4.22\cdot10^{-5}$ at $x=2$), consistent with an $O(v^2)$ error. In this form $c_4\ge0$ is equivalent to
 Lemma~\ref{lem:elem2}(vi) and $c_4\le1/640$ to Lemma~\ref{lem:elem2}(vii), which explains the role
 of these two inequalities in Theorems~\ref{thm:uniform} and~\ref{thm:sharp4}. Theorem~\ref{thm:c4}
 proves the upper half $R\le1-c_2v^2+c_4v^4$ for all $x$ and $v>0$. A matching lower bound
 $R\ge1-c_2v^2+c_4v^4-Cv^6$, which would show that $c_4(x)$ is the fourth-order Taylor coefficient
 of $R(x,\cdot)$ for $x\ne0$, is open (see Section~\ref{sec:num} for numerical evidence with
 $C=1/21504$, the $v^6$-coefficient of $-G(v)/v$).
-(2) For $x\ne0$ the bounds are not sharp as $v\to\infty$ (Remark~\ref{rem:sharp}(b)).
+(2) As $v\to\infty$ the upper bound is not sharp for any $x$, and the lower bound is sharp only at $x=0$ (Remark~\ref{rem:sharp}(b)).
 (3) Lemma~\ref{lem:tv} and Lemma~\ref{lem:ivp}(c), which relate the integrals $A$ and $B$ to the
 Black and Bachelier pricing formulas, Remark~\ref{rem:sharp}(a)--(c), Lemma~\ref{lem:elem2}(viii)
 and Theorem~\ref{thm:c4} are not formalized. The proofs of the last two rely on a script for

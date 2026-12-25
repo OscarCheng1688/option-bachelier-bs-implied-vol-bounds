@@ -43,21 +43,21 @@ correspondence between paper statements and Lean declarations.
 
 | ID | Statement | Complete proof in paper | Lean | Review |
 |----|-----------|-------------------------|------|--------|
-| C1 | Time-value representations (Lemma 2.1) | yes | not formalized (paper only) | reviewed (31295b0, e5151f7): no errors found |
-| C2 | Implied-vol equation: existence, uniqueness, regularity in v (Lemma 2.2) | yes | partial ((a), (b), (d) formalized; (c) paper only) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
-| C0 | At-the-money solution (Remark 2.3) | yes | formalized (`atm_solution`, `atm_eq_Gfun`) | reviewed (31295b0, e5151f7): no errors found |
-| C3 | Comparison principle (Lemma 2.4) | yes | formalized (also a strict form) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
-| C4 | Elementary inequalities (Lemma 2.5) | yes | formalized | reviewed (31295b0, e5151f7): no errors found |
-| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)`, `(1 + log S)² ≤ 1 + x²/12 + x⁴/960`, and (viii) (Lemma 2.6) | yes | formalized except (viii) (paper only) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed; (viii) new, not yet reviewed |
-| C5 | Upper bound (Theorem 3.1) | yes | formalized (including the strict form for x ≠ 0) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
-| C6 | Lower bound by G (Theorem 3.2) | yes | formalized (including the equality case) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
-| C7 | Quadratic lower bound (Theorem 3.3) | yes | formalized | reviewed (31295b0, e5151f7): no errors found |
-| C8 | Explicit lower bound (Corollary 3.4) | yes | formalized | reviewed (31295b0, e5151f7): no errors found |
-| C9 | Monotonicity in v (Theorem 3.5) | yes | formalized | reviewed (31295b0, e5151f7): no errors found |
-| C10 | Uniform second-order expansion (Theorem 3.6) | yes | formalized | reviewed (31295b0, e5151f7): no errors found |
-| C11 | Inverse bounds (Corollary 3.7) | yes | formalized | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
-| C13 | Monotonicity in the strike (Theorem 3.8) | yes | formalized (`Strike.lean`, `StrikeStrict.lean`) | paper proof reviewed (31295b0, e5151f7): no errors found; Lean additions after e5151f7 not yet reviewed |
-| C14 | Optimal fourth-order constant 1/640 (Theorem 3.9) | yes | formalized (upper bound and optimality, `Sharp.lean`, `Optimal.lean`) | reviewed (31295b0, e5151f7): no errors found |
+| C1 | Time-value representations (Lemma 2.1) | yes | not formalized (paper only) | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C2 | Implied-vol equation: existence, uniqueness, regularity in v (Lemma 2.2) | yes | partial ((a), (b), (d) formalized; (c) paper only) | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C0 | At-the-money solution (Remark 2.3) | yes | formalized (`atm_solution`, `atm_eq_Gfun`) | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C3 | Comparison principle (Lemma 2.4) | yes | formalized (also a strict form) | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C4 | Elementary inequalities (Lemma 2.5) | yes | formalized | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)`, `(1 + log S)² ≤ 1 + x²/12 + x⁴/960`, and (viii) (Lemma 2.6) | yes | formalized except (viii) (paper only) | (iv)–(vii) reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found; (viii) new, not yet reviewed |
+| C5 | Upper bound (Theorem 3.1) | yes | formalized (including the strict form for x ≠ 0) | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C6 | Lower bound by G (Theorem 3.2) | yes | formalized (including the equality case) | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C7 | Quadratic lower bound (Theorem 3.3) | yes | formalized | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C8 | Explicit lower bound (Corollary 3.4) | yes | formalized | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C9 | Monotonicity in v (Theorem 3.5) | yes | formalized | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C10 | Uniform second-order expansion (Theorem 3.6) | yes | formalized | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C11 | Inverse bounds (Corollary 3.7) | yes | formalized | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C13 | Monotonicity in the strike (Theorem 3.8) | yes | formalized (`Strike.lean`, `StrikeStrict.lean`) | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
+| C14 | Optimal fourth-order constant 1/640 (Theorem 3.9) | yes | formalized (upper bound and optimality, `Sharp.lean`, `Optimal.lean`) | reviewed (up to a3e7952, reports 0320, 0333, 0344): no errors found |
 | C15 | Fourth-order upper bound `R ≤ 1 − c₂(x)v² + c₄(x)v⁴` for every strike (Theorem 3.11) | yes (uses polynomial inequalities verified in exact rational arithmetic, `numerics/sixth_order_certificates.py`) | paper only | new, not yet reviewed |
 
 "Formalized" refers to the statement about solutions of the implied-volatility equation
