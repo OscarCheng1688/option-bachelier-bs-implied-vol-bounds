@@ -1,19 +1,32 @@
 # Claims
 
-Notation: `x = log(F/K)`, `v = σ_B √T > 0`, `ρ = σ_N √T / L ≥ 0`, `S(x) = sinh(x/2)/(x/2)`
-(`sfac`), `β(x) = 2 log S(x)/x²`, `β(0) = 1/12` (`betaU`), `A(x, ρ) = ∫₀^ρ φ(x/u) du`
-(`bachTV`), `B(x, v) = ∫₀^v φ(x/w) e^{-w²/8} dw` (`blackTV`), `G(v) = ∫₀^v e^{-w²/8} dw`
-(`Gfun`). The implied-volatility equation is `S(x) A(x, ρ) = B(x, v)` (`hsol` in Lean).
+Notation (paper, Section 2): `x = log(F/K)`, `v = σ_B √T > 0`, `L = (F − K)/x` (logarithmic mean,
+`L = F` at the money), `ρ = σ_N √T / L ≥ 0`, `R = ρ / v = σ_N / (L σ_B)`,
+`S(x) = sinh(x/2)/(x/2)` (`sfac`), `β(x) = 2 log S(x)/x²`, `β(0) = 1/12` (`betaU`),
+`c₂(x) = β(x)/2`, `A(x, ρ) = ∫₀^ρ φ(x/u) du` (`bachTV`), `B(x, v) = ∫₀^v φ(x/w) e^{-w²/8} dw`
+(`blackTV`), `G(v) = ∫₀^v e^{-w²/8} dw = √(2π)(2Φ(v/2) − 1)` (`Gfun`).
+The implied-volatility equation (1) of the paper is `S(x) A(x, ρ) = B(x, v)`; in Lean it is the
+hypothesis `hsol : sfac x * bachTV x ρ = blackTV x v` (with `0 ≤ ρ`, `0 < v`).
+
+All Lean theorems are statements about solutions `ρ ≥ 0` of equation (1). The identification of
+such `ρ` with `σ_N √T / L` (C1, C2(b)(c)) is proved in the paper only. Bounds on `R` are stated in
+Lean for `ρ = R v` (equivalent since `v > 0`).
 
 | ID | Paper location | Mathematical statement | Lean declaration | Status | Notes |
 |----|----------------|------------------------|------------------|--------|-------|
-| C1 | Lemmas 2.1, 2.2 | Black time value `= √(FK) B(x, σ_B√T)`; Bachelier time value `= L A(x, σ_N√T/L)` | — | paper-only | The Lean development starts from the integrals `A`, `B`. |
-| C2 | Lemma 2.3 | `A(x,·)`, `B(x,·)` strictly increasing on `[0,∞)`; `σ_N` and `σ_B` correspond iff `S(x)A(x,ρ)=B(x,v)` | `bachTV_strictMonoOn`, `blackTV_strictMonoOn` | partial | Existence of `ρ` (intermediate value argument) and the equivalence with prices are paper-only. |
-| C3 | Lemma 2.4 | Comparison principle for super-/sub-solutions `θ` | `super_comparison`, `sub_comparison` | pending CI | |
-| C4 | Lemma 2.5 | `sinh y ≤ y e^{y²/6}` (`y ≥ 0`); `log S(x) ≤ x²/24`; `0 ≤ β(x) ≤ 1/12` | `sinh_le_mul_exp_sq`, `log_sfac_le`, `betaU_le` | pending CI | |
-| C5 | Theorem 3.1 | `ρ ≤ v/√(1+β(x)v²)`, hence `ρ ≤ v` | `upper_bound`, `le_self_of_sol` | pending CI | |
-| C6 | Theorem 3.2 | `G(v) ≤ ρ`; auxiliary `G(w) ≤ w/√(1+w²/12)` | `lower_bound_G`, `Gfun_le` | pending CI | |
-| C7 | Theorem 3.3 | If `β ≥ 0`, `log S ≤ βx²/2`, `log S + v²/8 ≤ βx²/2 + (3/2)log(1+βv²)`, then `v/√(1+βv²) ≤ ρ` | `lower_bound_quadratic` | pending CI | |
-| C8 | Corollary 3.4 | `x ≠ 0`: `v/√(1+β₁v²) ≤ ρ`, `β₁ = 2(log S + v²/8)/x²` | `lower_bound_explicit` | pending CI | |
-| C9 | Theorem 3.5 | `0<v₁<v₂` ⇒ `ρ₂/v₂ < ρ₁/v₁` | `ratio_strictAnti` | pending CI | |
-| C0 | Remark 2.6 | Satisfiability: `ρ = G(v)` solves the equation at `x = 0` | `atm_solution` | pending CI | Non-vacuity check for the hypothesis `hsol`. |
+| C1 | Lemma 2.1 | Black time value `= √(FK) B(x, σ_B√T)`; Bachelier time value `= L A(x, σ_N√T/L)` | — | paper-only | |
+| C2 | Lemma 2.2 | (a) `A(x,·)`, `B(x,·)` continuous, strictly increasing on `[0,∞)`; (b) unique solution `ρ(x,v) > 0` of (1); (c) `ρ(x, σ_B√T) = σ_N√T/L`, so `R` depends only on `(x, v)` | `bachTV_strictMonoOn`, `blackTV_strictMonoOn` | partial | Only the strict monotonicity in (a) is formalized. |
+| C0 | Remark 2.3 | At `x = 0`, `ρ = G(v)` solves (1) (satisfiability of the hypotheses) | `atm_solution` | formalized | Also an `example` applying `ratio_strictAnti` at `x = 0` (`Monotone.lean`). |
+| C3 | Lemma 2.4 | Comparison principle for super-/sub-solutions `θ` of `c φ(x/θ) θ' = φ(x/w) e^{-w²/8}` | `super_comparison`, `sub_comparison` | formalized | |
+| C4 | Lemma 2.5 | (i) `sinh y ≤ y e^{y²/6}` (`y ≥ 0`); (ii) `log S(x) ≤ x²/24`, `0 ≤ β(x) ≤ 1/12`; (iii) `(1+βw²)^{3/2} ≤ e^{w²/8}` for `0 ≤ β ≤ 1/12` | `sinh_le_mul_exp_sq`, `log_sfac_le`, `betaU_le` (and `betaU_nonneg`, `quad_three_halves_le`) | formalized | (iii) is `quad_three_halves_le` in `Elementary.lean`. |
+| C12 | Lemma 2.6 | (iv) `log S(x) ≥ x²/24 − x⁴/2880`; (v) `β` strictly decreasing in `\|x\|`, `0 < β(x) ≤ 1/\|x\|` | — | paper-only | |
+| C5 | Theorem 3.1 | `ρ ≤ v/√(1+β(x)v²)`; hence `ρ ≤ v` | `upper_bound`, `le_self_of_sol` | formalized | Strictness (`ρ < v`, strict bound for `x ≠ 0`) is paper-only. |
+| C6 | Theorem 3.2 | `G(v) ≤ ρ`, equality iff `x = 0`; `G(w) ≤ w/√(1+w²/12)` | `lower_bound_G`, `Gfun_le` | formalized | The equality characterisation / strictness for `x ≠ 0` is paper-only. |
+| C7 | Theorem 3.3 | If `β' ≥ 0`, `log S ≤ β'x²/2`, `log S + v²/8 ≤ β'x²/2 + (3/2)log(1+β'v²)`, then `v/√(1+β'v²) ≤ ρ` | `lower_bound_quadratic` | formalized | |
+| C8 | Corollary 3.4 | `x ≠ 0`: `v/√(1+β₁v²) ≤ ρ`, `β₁ = 2(log S + v²/8)/x²` | `lower_bound_explicit` | formalized | |
+| C9 | Theorem 3.5 | `0 < v₁ < v₂` ⇒ `ρ₂/v₂ < ρ₁/v₁` | `ratio_strictAnti` | formalized | Stated for two solutions of (1). |
+| C10 | Theorem 3.6 | For all `x` and `0 < v ≤ 1`: `−v⁴/500 ≤ R − (1 − c₂(x)v²) ≤ (3/2)c₂(x)²v⁴ ≤ v⁴/384` | — | paper-only | Uses C5, C7, C12(iv). |
+| C11 | Corollary 3.7 | `ρ < β(x)^{-1/2}`, `v ≥ ρ/√(1−β(x)ρ²)`, and `v ≤ G^{-1}(ρ)` if `ρ < √(2π)` | — | paper-only | Direct consequence of C5, C6. |
+
+Conjectures 7.1 (`R` increasing in `|x|`) and 7.2 (`R ≥ 1 − c₂(x)v²`) are **not** claimed; they
+are supported by numerical experiments only (paper, Section 6).

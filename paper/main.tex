@@ -1,0 +1,569 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\sB}{\sigma_{\mathrm{B}}}
+\newcommand{\sN}{\sigma_{\mathrm{N}}}
+\newcommand{\cB}{c_{\mathrm{B}}}
+\newcommand{\cN}{c_{\mathrm{N}}}
+\DeclareMathOperator{\arsinh}{arsinh}
+
+\title[Bachelier versus Black implied volatility]{Strike-uniform two-sided bounds between\\ Bachelier and Black--Scholes implied volatilities}
+\author{AI research assistant (automatically generated; not peer reviewed)}
+\date{December 25, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For a European call with forward $F$, strike $K$ and maturity $T$, let $\sB$ and $\sN$ be the
+Black (lognormal) and the Bachelier (normal) implied volatilities of the same price.
+With $x=\ln(F/K)$, $v=\sB\sqrt T$ and $L=(F-K)/x$ the logarithmic mean of $F$ and $K$,
+the ratio $R=\sN/(L\sB)$ depends only on $(x,v)$.
+We prove that for all strikes and all volatility levels
+\[
+  \frac{G(v)}{v}\;\le\;R\;\le\;\bigl(1+\beta(x)v^2\bigr)^{-1/2},
+\]
+where $G(v)=\sqrt{2\pi}\,(2\Phi(v/2)-1)$ and
+$\beta(x)=2x^{-2}\ln\bigl(\sinh(x/2)/(x/2)\bigr)\in(0,1/12]$; the lower bound is an equality
+at the money. We give a second family of lower bounds that agrees with the upper bound to
+second order in $v$, prove that $v\mapsto R(x,v)$ is strictly decreasing, and deduce the
+strike-uniform expansion
+\[
+  -\frac{v^4}{500}\;\le\;R-\Bigl(1-\frac{\beta(x)}{2}v^2\Bigr)\;\le\;\frac{v^4}{384}
+  \qquad(x\in\R,\ 0<v\le 1),
+\]
+an explicit version of the small-maturity expansion of Grunspan. The proofs use vega
+representations that turn the implied-volatility relation into a separable differential
+equation, and a comparison principle for its sub- and super-solutions. The comparison
+principle and the bounds for the implied-volatility equation (Theorems 3.1--3.5) are formalized
+in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Option prices are quoted through implied volatilities, and two conventions coexist: the
+lognormal convention of the Black (Black--Scholes on the forward) formula and the normal
+convention of the Bachelier formula. Both are in use, and converting a volatility quoted in
+one convention into the other is a routine task; see \cite{CKTW22} for a survey of the
+Bachelier model written for users of the Black--Scholes model. Since a normal volatility has
+the units of the underlying and a lognormal one is dimensionless, the natural object is the
+ratio
+\[
+  R=\frac{\sN}{L\,\sB},\qquad L=\frac{F-K}{\ln(F/K)}\quad(L=F\text{ if }K=F),
+\]
+where $L$ is the logarithmic mean of the forward and the strike. We show in
+Lemma~\ref{lem:ivp} that $R$ is a function of the log-moneyness $x=\ln(F/K)$ and of the total
+Black volatility $v=\sB\sqrt T$ only.
+
+\subsection*{Known results}
+Schachermayer and Teichmann \cite[Prop.~2]{ST08} showed that \emph{at the money} ($F=K$,
+zero rate) $0\le \sB-\sN/F\le \frac{T}{12}\sB^3$, i.e.\ $0\le 1-R\le v^2/12$; they also observe
+that away from the money the \emph{prices} of the two models with comparable volatilities
+differ by an amount that vanishes faster than any power of $\sB\sqrt T$, so that a comparison
+of prices is uninformative there \cite[p.~5--6]{ST08}. Grunspan \cite[Cor.~2]{Gru11} proved
+the small-maturity expansion
+\[
+  \sN=L\sB\Bigl(1-\frac{\ln S(x)}{x^2}\,\sB^2T\Bigr)+O(T^2\ln T)\qquad(T\to0,\ K\ne F\text{ fixed}),
+\]
+with $S(x)=\sinh(x/2)/(x/2)$ in our notation, and at the money the exact relation
+$\sN=F\sqrt{2\pi/T}\,\mathrm{erf}\bigl(\sB\sqrt T/(2\sqrt2)\bigr)$, equivalently $R=G(v)/v$.
+The remainder in \cite{Gru11} is asymptotic, for a fixed strike, without an explicit constant.
+Choi, Kwak, Tee and Wang \cite[\S4.2]{CKTW22} list the exact at-the-money conversion and two
+approximate conversion formulas (one of them equivalent to the second-order formula above),
+supported by numerical experiments. Baviera and Massaria \cite{BM25} study the wing asymptotics
+of the Bachelier implied volatility, a different question. We did not find two-sided
+inequalities between $\sN$ and $\sB$ valid away from the money.
+
+\subsection*{Contributions}
+Let $\beta(x)=2\ln S(x)/x^2$ ($\beta(0)=1/12$) and $G(v)=\int_0^v e^{-w^2/8}\,dw$.
+\begin{itemize}
+\item Theorem~\ref{thm:upper}: $R\le(1+\beta(x)v^2)^{-1/2}$ for all $x\in\R$, $v>0$.
+\item Theorem~\ref{thm:lowerG}: $R\ge G(v)/v$ for all $x$, $v$, with equality if and only if
+  $x=0$. At $x=0$ this gives $1-R\le v^2/24$, half the constant of \cite[Prop.~2]{ST08}.
+\item Theorem~\ref{thm:lowerq} and Corollary~\ref{cor:explicit}: lower bounds of the form
+  $R\ge(1+\beta'v^2)^{-1/2}$ which agree with the upper bound to second order in $v$.
+\item Theorem~\ref{thm:mono}: $v\mapsto R(x,v)$ is strictly decreasing.
+\item Theorem~\ref{thm:uniform}: the strike-uniform expansion
+  $-v^4/500\le R-1+\tfrac12\beta(x)v^2\le \tfrac{3}{8}\beta(x)^2v^4\le v^4/384$ for $0<v\le1$.
+  This makes the expansion of \cite[Cor.~2]{Gru11} explicit and uniform in the strike (with a
+  remainder $O(v^4)=O(T^2)$ instead of $O(T^2\ln T)$).
+\item Corollary~\ref{cor:inverse}: bounds for $\sB$ in terms of $\sN$.
+\end{itemize}
+All results concern the Black and Bachelier pricing \emph{formulas}; no statement about market
+data is made. The method (Section~\ref{sec:prelim}) is elementary: differentiating both pricing
+formulas in the volatility turns the identity of prices into the separable equation
+$S(x)\,\varphi(x/\rho)\,\rho'=\varphi(x/v)\,e^{-v^2/8}$ for the normalised Bachelier volatility
+$\rho=\sN\sqrt T/L$ as a function of $v$, and explicit sub- and super-solutions of this
+equation give the bounds. The comparison principle and Theorems~\ref{thm:upper}--\ref{thm:mono}
+(in the integral form of Lemma~\ref{lem:ivp}) are formalized in Lean~4 \cite{mathlib}; see
+Section~\ref{sec:formal}.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Model and standing assumptions}
+Fix a forward price $F>0$, a strike $K>0$ and a maturity $T>0$. All prices are undiscounted
+(forward) prices, i.e.\ we work with zero interest rate or, equivalently, divide spot prices by
+the discount factor; implied volatilities do not depend on this normalisation. The Black and the
+Bachelier call prices with volatilities $\sigma>0$ and $\sigma_N>0$ are
+\begin{align*}
+  \cB(\sigma)&=F\,\Phi(d_1)-K\,\Phi(d_2),\qquad d_{1,2}=\frac{\ln(F/K)\pm\sigma^2T/2}{\sigma\sqrt T},\\
+  \cN(\sigma_N)&=(F-K)\,\Phi(d)+\sigma_N\sqrt T\,\varphi(d),\qquad d=\frac{F-K}{\sigma_N\sqrt T},
+\end{align*}
+where $\varphi(z)=(2\pi)^{-1/2}e^{-z^2/2}$ and $\Phi$ is the standard normal distribution
+function. They are the expectations $\mathbb E(X_T-K)^+$ for $X_T=F\exp(\sigma W_T-\sigma^2T/2)$
+and $X_T=F+\sigma_N W_T$ respectively, $W$ a standard Brownian motion; we only use the formulas.
+We write
+\[
+  x=\ln\frac FK,\qquad v=\sigma\sqrt T,\qquad S(x)=\frac{\sinh(x/2)}{x/2}\ (S(0)=1),\qquad
+  L=\sqrt{FK}\,S(x).
+\]
+Since $F-K=\sqrt{FK}\,(e^{x/2}-e^{-x/2})=2\sqrt{FK}\sinh(x/2)$, we have $L=(F-K)/x$ for $x\ne0$
+and $L=F$ for $x=0$: $L$ is the logarithmic mean of $F$ and $K$. For $x\in\R$ and $v,\rho\ge0$
+put
+\[
+  A(x,\rho)=\int_0^\rho\varphi\Bigl(\frac xu\Bigr)du,\qquad
+  B(x,v)=\int_0^v\varphi\Bigl(\frac xw\Bigr)e^{-w^2/8}\,dw,\qquad
+  G(v)=\int_0^v e^{-w^2/8}\,dw,
+\]
+where $\varphi(x/u)$ is read as $\varphi(0)$ if $x=0$ and as $0$ if $x\ne0=u$ (the value at the
+single point $u=0$ is irrelevant). The integrands are continuous on $(0,\infty)$ and bounded by
+$(2\pi)^{-1/2}$. Note $G(v)=\sqrt{2\pi}\,(2\Phi(v/2)-1)$, $G$ increases strictly from $0$ to
+$\sqrt{2\pi}$, and $A,B$ are even in $x$.
+
+\subsection{Time values}
+
+\begin{lemma}[time-value representations]\label{lem:tv}
+For $v>0$ and $s>0$,
+\begin{align*}
+  \cB\Bigl(\frac v{\sqrt T}\Bigr)-(F-K)^+&=\sqrt{FK}\;B(x,v),\\
+  \cN\Bigl(\frac s{\sqrt T}\Bigr)-(F-K)^+&=\int_0^s\varphi\Bigl(\frac{F-K}t\Bigr)dt
+  =L\,A\Bigl(x,\frac sL\Bigr).
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+\emph{Black.} Write $b(v)=\cB(v/\sqrt T)=F\Phi(x/v+v/2)-K\Phi(x/v-v/2)$, $d_{1,2}=x/v\pm v/2$.
+Since $d_1^2-d_2^2=2x$, we have $K\varphi(d_2)=F\varphi(d_1)$, hence
+$b'(v)=F\varphi(d_1)(-x/v^2+1/2)-K\varphi(d_2)(-x/v^2-1/2)=F\varphi(d_1)$. Moreover
+$F\varphi(d_1)=F(2\pi)^{-1/2}\exp(-x^2/(2v^2)-x/2-v^2/8)=\sqrt{FK}\,\varphi(x/v)e^{-v^2/8}$
+because $Fe^{-x/2}=\sqrt{FK}$. As $v\downarrow0$, $d_1,d_2\to+\infty$ if $x>0$, $\to-\infty$ if
+$x<0$, and $d_1,d_2\to0$ if $x=0$; in all cases $b(v)\to(F-K)^+$. Since $b'$ is bounded, $b$
+extends continuously to $[0,\infty)$ and the fundamental theorem of calculus gives the first
+identity.
+
+\emph{Bachelier.} Write $n(s)=\cN(s/\sqrt T)=(F-K)\Phi(d)+s\varphi(d)$ with $d=(F-K)/s$. Using
+$\varphi'(d)=-d\varphi(d)$ and $sd=F-K$,
+$n'(s)=(F-K)\varphi(d)d'+\varphi(d)-sd\,\varphi(d)\,d'=\varphi(d)=\varphi((F-K)/s)$. As
+$s\downarrow0$, $n(s)\to(F-K)^+$ (for $F\ne K$ since $d\to\pm\infty$ and $s\varphi(d)\to0$; for
+$F=K$ since $n(s)=s\varphi(0)$). This gives the integral formula. Finally substitute $t=Lu$ and
+use $(F-K)/L=x$ (both sides vanish if $x=0$).
+\end{proof}
+
+\begin{lemma}[the implied-volatility equation]\label{lem:ivp}
+\begin{enumerate}
+\item[(a)] For every $x\in\R$ the maps $\rho\mapsto A(x,\rho)$ and $v\mapsto B(x,v)$ are continuous
+and strictly increasing on $[0,\infty)$, vanish at $0$, and $A(x,\rho)\to\infty$ as
+$\rho\to\infty$.
+\item[(b)] For every $x\in\R$ and $v>0$ there is exactly one $\rho=\rho(x,v)\ge0$ with
+\begin{equation}\label{eq:ivp}
+  S(x)\,A(x,\rho)=B(x,v),
+\end{equation}
+and $\rho(x,v)>0$.
+\item[(c)] Let $c\in((F-K)^+,F)$ and let $\sB$, $\sN$ be the Black and the Bachelier implied
+volatilities of the call price $c$ (they exist and are unique). Then
+$\rho(x,\sB\sqrt T)=\sN\sqrt T/L$, so that
+\[
+  R:=\frac{\sN}{L\,\sB}=\frac{\rho(x,v)}{v},\qquad v=\sB\sqrt T,
+\]
+depends only on $(x,v)$; $R(x,v)=R(-x,v)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The integrands are positive and continuous on $(0,\infty)$, which gives strict monotonicity,
+continuity and differentiability with $\partial_\rho A(x,\rho)=\varphi(x/\rho)$,
+$\partial_vB(x,v)=\varphi(x/v)e^{-v^2/8}$ for $\rho,v>0$. For $u\ge1$ we have $|x/u|\le|x|$, hence
+$\varphi(x/u)\ge\varphi(x)$ and $A(x,\rho)\ge(\rho-1)\varphi(x)\to\infty$.
+(b) $B(x,v)\in(0,\infty)$; by (a) and the intermediate value theorem there is a unique
+$\rho\ge0$ with \eqref{eq:ivp}, and $\rho>0$ because $B(x,v)>0=A(x,0)$.
+(c) $b(v)=\cB(v/\sqrt T)$ increases strictly (Lemma~\ref{lem:tv}) from $(F-K)^+$ to $F$
+($d_1\to\infty$, $d_2\to-\infty$ as $v\to\infty$), and $n(s)=\cN(s/\sqrt T)$ increases strictly from
+$(F-K)^+$ to $\infty$ (as $n(s)\ge s\varphi(d)-|F-K|$ and $d\to0$). Hence both implied
+volatilities exist and are unique. If $b(v)=c=n(s)$, Lemma~\ref{lem:tv} gives
+$\sqrt{FK}\,B(x,v)=L\,A(x,s/L)$; dividing by $\sqrt{FK}$ and using $L=\sqrt{FK}S(x)$ gives
+\eqref{eq:ivp} with $\rho=s/L$. By uniqueness in (b), $\rho(x,v)=s/L$. Evenness follows from the
+evenness of $S$, $A$, $B$ in $x$.
+\end{proof}
+
+\begin{remark}[satisfiability at the money]\label{rem:atm}
+For $x=0$: $A(0,\rho)=\rho\varphi(0)$ and $B(0,v)=\varphi(0)G(v)$, so $\rho(0,v)=G(v)$ and
+$R(0,v)=G(v)/v$. This is the exact at-the-money conversion of \cite[Cor.~2]{Gru11},
+\cite[\S4.2]{CKTW22}. It shows in particular that the hypothesis \eqref{eq:ivp} of the results
+below is satisfiable (in Lean: \texttt{atm\_solution}).
+\end{remark}
+
+\subsection{A comparison principle}
+
+\begin{lemma}[comparison]\label{lem:comp}
+Let $x\in\R$, $c>0$, $v>0$, and let $\rho\ge0$ satisfy $c\,A(x,\rho)=B(x,v)$. Let
+$\theta\colon[0,v]\to\R$ be continuous with $\theta(0)=0$, $\theta>0$ on $(0,v)$, $\theta(v)\ge0$,
+and differentiable on $(0,v)$.
+\begin{enumerate}
+\item[(a)] If $\varphi(x/w)e^{-w^2/8}\le c\,\varphi(x/\theta(w))\,\theta'(w)$ for all $w\in(0,v)$, then
+$\rho\le\theta(v)$.
+\item[(b)] If $\varphi(x/w)e^{-w^2/8}\ge c\,\varphi(x/\theta(w))\,\theta'(w)$ for all $w\in(0,v)$, then
+$\rho\ge\theta(v)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+$D(w)=c\,A(x,\theta(w))-B(x,w)$ is continuous on $[0,v]$, differentiable on $(0,v)$ with
+$D'(w)=c\,\varphi(x/\theta(w))\theta'(w)-\varphi(x/w)e^{-w^2/8}$ (chain rule and
+Lemma~\ref{lem:ivp}(a)), and $D(0)=0$. In case (a) $D'\ge0$, so by the mean value theorem
+$c\,A(x,\theta(v))-B(x,v)=D(v)\ge0$, i.e.\ $A(x,\theta(v))\ge A(x,\rho)$, and $\theta(v)\ge\rho$
+by strict monotonicity of $A(x,\cdot)$ on $[0,\infty)$. Case (b) is symmetric.
+\end{proof}
+
+\subsection{Elementary inequalities}
+
+\begin{lemma}\label{lem:elem}
+\begin{enumerate}
+\item[(i)] $\sinh y\le y\,e^{y^2/6}$ for $y\ge0$.
+\item[(ii)] $S(x)\ge1$ and $\ln S(x)\le x^2/24$ for all $x$. Consequently
+$\beta(x):=2\ln S(x)/x^2$ ($x\ne0$), $\beta(0):=1/12$, satisfies $0\le\beta(x)\le1/12$, and
+$S(x)\,e^{-\beta(x)x^2/2}=1$.
+\item[(iii)] If $0\le\beta\le1/12$ then $(1+\beta w^2)^{3/2}\le e^{w^2/8}$ for all $w\in\R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Both sides are power series with nonnegative terms:
+$\sinh y=\sum_{n\ge0}y^{2n+1}/(2n+1)!$ and $y e^{y^2/6}=\sum_{n\ge0}y^{2n+1}/(6^nn!)$, and
+$(2n+1)!\ge6^nn!$ by induction, since $(2n+3)(2n+2)\ge6(n+1)$.
+(ii) With $y=|x|/2>0$: $S(x)=\sinh y/y\ge1$, and by (i) $S(x)\le e^{y^2/6}=e^{x^2/24}$.
+The last identity is the definition of $\beta$ ($x\ne0$) resp.\ $S(0)=1$.
+(iii) $1+\beta w^2\le1+w^2/12\le e^{w^2/12}$; raise to the power $3/2$.
+\end{proof}
+
+\begin{lemma}\label{lem:elem2}
+\begin{enumerate}
+\item[(iv)] $\ln S(x)\ge \dfrac{x^2}{24}-\dfrac{x^4}{2880}$ for all $x$; equivalently
+$0\le\frac1{12}-\beta(x)\le\frac{x^2}{1440}$.
+\item[(v)] $\beta$ is even, continuous, strictly decreasing in $|x|$, and $0<\beta(x)\le1/|x|$
+for $x\ne0$. In particular $\beta(x)<1/12$ for $x\ne0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $f(y)=\ln(\sinh y/y)$ for $y>0$, so that $\ln S(x)=f(|x|/2)$ and $f(y)\to0$ as $y\downarrow0$.
+
+(iv) Let $g(y)=f(y)-y^2/6+y^4/180$. Then $g'(y)=\coth y-1/y-y/3+y^3/45=p(y)/(y\sinh y)$ with
+\[
+  p(y)=y\cosh y-\sinh y-\Bigl(\frac{y^2}3-\frac{y^4}{45}\Bigr)\sinh y .
+\]
+A direct computation gives $p'(y)=y\,q(y)$, $q'(y)=\frac y{45}\,r(y)$ and
+$r'(y)=9y\sinh y+y^2\cosh y$, where
+\[
+  q(y)=\Bigl(\frac13+\frac{4y^2}{45}\Bigr)\sinh y-\Bigl(\frac y3-\frac{y^3}{45}\Bigr)\cosh y,\qquad
+  r(y)=(y^2-7)\sinh y+7y\cosh y .
+\]
+Since $p(0)=q(0)=r(0)=0$ and $r'>0$ on $(0,\infty)$, we get successively $r>0$, $q>0$, $p>0$ and
+$g'>0$ on $(0,\infty)$. As $g(y)\to0$ for $y\downarrow0$, $g>0$ on $(0,\infty)$, i.e.\
+$f(y)\ge y^2/6-y^4/180$; with $y=|x|/2$ this is (iv).
+
+(v) Evenness is clear. For $y>0$, $\beta(2y)=f(y)/(2y^2)$ and
+$\frac{d}{dy}\frac{f(y)}{y^2}=-\frac{u(y)}{y^3}$ with $u(y)=2f(y)-yf'(y)=2f(y)-y\coth y+1$.
+We have $u(y)\to0$ as $y\downarrow0$ and
+\[
+  u'(y)=\coth y-\frac2y+\frac{y}{\sinh^2y}=\frac{m(2y)}{y\sinh^2y},\qquad
+  m(z)=\frac z4\sinh z-(\cosh z-1)+\frac{z^2}4,
+\]
+(using $y\sinh y\cosh y=\frac y2\sinh 2y$ and $2\sinh^2y=\cosh2y-1$). Now $m(0)=m'(0)=m''(0)=0$
+and $m'''(z)=\frac14(z\cosh z-\sinh z)>0$ for $z>0$ (its derivative is $\frac14 z\sinh z$). Hence
+$m>0$, $u'>0$, $u>0$ on $(0,\infty)$, and $f(y)/y^2$ is strictly decreasing. Continuity at $0$
+follows from (iv) and Lemma~\ref{lem:elem}(ii) ($\beta(x)\to1/12$). Finally
+$\sinh y\le ye^y$ (equivalent to $1-e^{-2y}\le2y$) gives $f(y)\le y$, i.e.\ $\ln S(x)\le|x|/2$,
+so $\beta(x)\le1/|x|$; and $\beta(x)>0$ for $x\ne0$ since $\sinh y>y$.
+\end{proof}
+
+\section{Main results}\label{sec:main}
+
+Throughout, $x\in\R$, $v>0$, $\rho=\rho(x,v)$ is the solution of \eqref{eq:ivp} and
+$R=\rho/v$ (Lemma~\ref{lem:ivp}). By Lemma~\ref{lem:ivp}(c), every statement about $\rho$ and $R$
+is a statement about the Bachelier and Black implied volatilities of a common call price.
+
+\begin{theorem}[upper bound]\label{thm:upper}
+$\displaystyle \rho\le\frac{v}{\sqrt{1+\beta(x)v^2}}$, i.e.\
+$\displaystyle \sN\le\frac{L\,\sB}{\sqrt{1+\beta(x)\sB^2T}}$. In particular $\rho<v$, i.e.\
+$\sN<L\sB$.
+\end{theorem}
+
+\begin{theorem}[lower bound, sharp at the money]\label{thm:lowerG}
+$\rho\ge G(v)$, i.e.
+\[
+  \sN\sqrt T\;\ge\;L\,\sqrt{2\pi}\,\bigl(2\Phi(\sB\sqrt T/2)-1\bigr),
+\]
+with equality if and only if $x=0$. Moreover $G(w)\le w/\sqrt{1+w^2/12}$ for $w\ge0$.
+\end{theorem}
+
+\begin{theorem}[lower bounds of quadratic type]\label{thm:lowerq}
+Let $\beta'\ge0$ satisfy
+\[
+  \text{(H1)}\quad \ln S(x)\le\frac{\beta' x^2}2,\qquad
+  \text{(H2)}\quad \ln S(x)+\frac{v^2}8\le\frac{\beta'x^2}2+\frac32\ln(1+\beta'v^2).
+\]
+Then $\rho\ge v/\sqrt{1+\beta'v^2}$.
+\end{theorem}
+
+\begin{corollary}\label{cor:explicit}
+For $x\ne0$ let $\beta_1=2\bigl(\ln S(x)+v^2/8\bigr)/x^2=\beta(x)+v^2/(4x^2)$. Then
+$\rho\ge v/\sqrt{1+\beta_1v^2}$.
+\end{corollary}
+
+\begin{theorem}[monotonicity in the volatility]\label{thm:mono}
+For fixed $x$, $v\mapsto R(x,v)=\rho(x,v)/v$ is strictly decreasing on $(0,\infty)$.
+\end{theorem}
+
+\begin{theorem}[strike-uniform second-order expansion]\label{thm:uniform}
+For all $x\in\R$ and $0<v\le1$, with $c_2(x)=\beta(x)/2=\ln S(x)/x^2$ ($c_2(0)=1/24$),
+\[
+  -\frac{v^4}{500}\;\le\;R(x,v)-\bigl(1-c_2(x)v^2\bigr)\;\le\;\frac32c_2(x)^2v^4\;\le\;\frac{v^4}{384}.
+\]
+\end{theorem}
+
+\begin{corollary}[inverse bounds]\label{cor:inverse}
+$\rho<\beta(x)^{-1/2}$ and $v\ge\rho/\sqrt{1-\beta(x)\rho^2}$; if moreover $\rho<\sqrt{2\pi}$,
+then $v\le G^{-1}(\rho)$. In terms of volatilities, with $\nu=\sN\sqrt T/L$:
+\[
+  \frac{\nu}{\sqrt{1-\beta(x)\nu^2}}\;\le\;\sB\sqrt T\;\le\;G^{-1}(\nu)\quad(\text{the upper bound if }\nu<\sqrt{2\pi}).
+\]
+\end{corollary}
+
+\begin{remark}[sharpness]\label{rem:sharp}
+(a) By Theorem~\ref{thm:uniform}, the upper bound of Theorem~\ref{thm:upper}, the lower bound
+of Corollary~\ref{cor:explicit} (for fixed $x\ne0$) and $R$ itself all have the expansion
+$1-c_2(x)v^2+O(v^4)$, so the bounds are sharp to second order; Theorem~\ref{thm:lowerG} is an
+identity at $x=0$. (b) As $v\to\infty$ with $x$ fixed, $\rho(x,v)$ converges to the finite
+solution $\rho_\infty$ of $S(x)A(x,\rho_\infty)=B(x,\infty)=e^{-|x|/2}$, so $R\sim\rho_\infty/v$;
+both bounds are also of order $1/v$, but not sharp. (c) By Lemma~\ref{lem:elem2}(v) the upper
+bound $(1+\beta(x)v^2)^{-1/2}$ is strictly increasing in $|x|$, from $(1+v^2/12)^{-1/2}$ at
+$x=0$ to $1$ as $|x|\to\infty$, while the lower bound $G(v)/v$ does not depend on $x$.
+(d) Strictness: for $x\ne0$ the inequalities of Theorems~\ref{thm:upper} and \ref{thm:lowerG}
+are strict (see the proofs).
+\end{remark}
+
+\section{Proofs}\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Let $\beta=\beta(x)\in[0,1/12]$ and $\theta(w)=w(1+\beta w^2)^{-1/2}$, so that $\theta(0)=0$,
+$\theta>0$ on $(0,\infty)$ and $\theta'(w)=(1+\beta w^2)^{-3/2}$. For $w>0$,
+$(x/\theta(w))^2=x^2/w^2+\beta x^2$, hence $\varphi(x/\theta(w))=\varphi(x/w)e^{-\beta x^2/2}$, and by
+Lemma~\ref{lem:elem}(ii),(iii)
+\[
+  S(x)\,\varphi\Bigl(\frac{x}{\theta(w)}\Bigr)\theta'(w)
+  =\varphi\Bigl(\frac xw\Bigr)\bigl(1+\beta w^2\bigr)^{-3/2}\ge\varphi\Bigl(\frac xw\Bigr)e^{-w^2/8}.
+\]
+Lemma~\ref{lem:comp}(a) with $c=S(x)$ gives $\rho\le\theta(v)$. Since $\beta(x)>0$
+(Lemma~\ref{lem:elem2}(v) and $\beta(0)=1/12$), $\theta(v)<v$. If $x\ne0$, the displayed
+inequality is strict for $w>0$ (as $1+t<e^t$ for $t\ne0$), so $D'>0$ in the proof of
+Lemma~\ref{lem:comp} and $\rho<\theta(v)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lowerG}]
+First, $h(w)=w(1+w^2/12)^{-1/2}-G(w)$ satisfies $h(0)=0$ and
+$h'(w)=(1+w^2/12)^{-3/2}-e^{-w^2/8}\ge0$ by Lemma~\ref{lem:elem}(iii); hence
+$G(w)\le w(1+w^2/12)^{-1/2}$, i.e.\ $1/G(w)^2\ge1/w^2+1/12$ for $w>0$.
+Now take $\theta=G$, $\theta'(w)=e^{-w^2/8}$. For $w>0$, using Lemma~\ref{lem:elem}(ii),
+\[
+  \ln S(x)\le\frac{x^2}{24}\le\frac{x^2}2\Bigl(\frac1{G(w)^2}-\frac1{w^2}\Bigr),
+  \quad\text{hence}\quad
+  S(x)\,\varphi\Bigl(\frac x{G(w)}\Bigr)e^{-w^2/8}\le\varphi\Bigl(\frac xw\Bigr)e^{-w^2/8},
+\]
+because $\varphi(x/G(w))=\varphi(x/w)\exp\bigl(-\frac{x^2}2(G(w)^{-2}-w^{-2})\bigr)$.
+Lemma~\ref{lem:comp}(b) gives $\rho\ge G(v)$. Equality at $x=0$ is Remark~\ref{rem:atm}. If
+$x\ne0$ then $\ln S(x)<x^2/24$ (Lemma~\ref{lem:elem2}(v)), the inequality above is strict, and
+$\rho>G(v)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lowerq}]
+Take $\theta(w)=w(1+\beta'w^2)^{-1/2}$. As in the proof of Theorem~\ref{thm:upper},
+\[
+  S(x)\,\varphi\bigl(x/\theta(w)\bigr)\,\theta'(w)=\varphi(x/w)\,S(x)\,e^{-\beta'x^2/2}(1+\beta'w^2)^{-3/2},
+\]
+so the sub-solution inequality of Lemma~\ref{lem:comp}(b) is equivalent to
+\[
+  \psi(w^2)\ge0,\qquad
+  \psi(t)=\frac32\ln(1+\beta't)-\frac t8-\Bigl(\ln S(x)-\frac{\beta'x^2}2\Bigr),\qquad t\in[0,v^2].
+\]
+The function $\psi$ is concave on $[0,\infty)$, $\psi(0)\ge0$ by (H1) and $\psi(v^2)\ge0$ by
+(H2); hence $\psi\ge0$ on $[0,v^2]$, and Lemma~\ref{lem:comp}(b) gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:explicit}]
+With $\beta'=\beta_1\ge0$: $\beta_1x^2/2=\ln S(x)+v^2/8$, so (H1) holds, and (H2) reduces to
+$\ln(1+\beta_1v^2)\ge0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mono}]
+Let $0<v_1<v_2$, $\rho_i=\rho(x,v_i)$ and $r=\rho_1/v_1$; $r\in(0,1]$ by Lemma~\ref{lem:ivp}(b)
+and Theorem~\ref{thm:upper}. Put $D(t)=S(x)A(x,rt)-B(x,t)$; then $D(0)=D(v_1)=0$ and, for $t>0$,
+\[
+  D'(t)=\varphi\Bigl(\frac xt\Bigr)e^{-t^2/8}\bigl(k(t)-1\bigr),\qquad
+  k(t)=S(x)\,r\exp\Bigl(\frac{t^2}8-\frac{x^2}{2t^2}\Bigl(\frac1{r^2}-1\Bigr)\Bigr),
+\]
+since $\varphi(x/(rt))=\varphi(x/t)\exp(-\frac{x^2}{2t^2}(r^{-2}-1))$. As $r\le1$, $k$ is strictly
+increasing on $(0,\infty)$. If $k(v_1)\le1$, then $k<1$ on $(0,v_1)$ and $D$ would be strictly
+decreasing on $[0,v_1]$, contradicting $D(0)=D(v_1)$. Hence $k(v_1)>1$, so $k>1$ on $[v_1,\infty)$
+and $D$ is strictly increasing on $[v_1,v_2]$: $S(x)A(x,rv_2)>B(x,v_2)=S(x)A(x,\rho_2)$. By strict
+monotonicity of $A(x,\cdot)$, $\rho_2<rv_2$, i.e.\ $\rho_2/v_2<\rho_1/v_1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform}]
+Write $\beta=\beta(x)=2c_2(x)$ and $h=\frac1{12}-\beta\in[0,\frac{x^2}{1440}]$
+(Lemma~\ref{lem:elem2}(iv)).
+
+\emph{Upper bound.} For $u\ge0$ and $s=\sqrt{1+u}\ge1$,
+\[
+  1-\frac u2+\frac{3u^2}8-\frac1{\sqrt{1+u}}=\frac{(s-1)^3(3s^2+9s+8)}{8s}\ge0,
+\]
+as one checks by expanding with $u=s^2-1$. With $u=\beta v^2$, Theorem~\ref{thm:upper} gives
+$R\le(1+\beta v^2)^{-1/2}\le1-c_2v^2+\frac38\beta^2v^4=1-c_2v^2+\frac32c_2^2v^4$, and
+$c_2\le1/24$ gives $\frac32c_2^2\le\frac1{384}$.
+
+\emph{Lower bound.} Let $\delta=v^2/250$ and $\beta'=\beta+\delta$. We verify (H1), (H2) of
+Theorem~\ref{thm:lowerq}. (H1): $\ln S(x)=\beta x^2/2\le\beta'x^2/2$. (H2): since
+$\ln S(x)=\beta x^2/2$, (H2) is equivalent to
+\begin{equation}\label{eq:H2red}
+  \frac{v^2}8\le\frac{\delta x^2}2+\frac32\ln(1+\beta'v^2).
+\end{equation}
+Using $\ln(1+t)\ge t-t^2/2$ for $t\ge0$ and $\beta'^2v^2\le(\frac1{12}+\frac1{250})^2v^2\le\frac{v^2}{125}=2\delta$
+(here $v\le1$ and $(\frac1{12}+\frac1{250})^2=0.00762\ldots\le0.008$),
+\[
+  \frac32\ln(1+\beta'v^2)\ge\frac32\beta'v^2-\frac34\beta'^2v^4\ge\frac32(\beta+\delta)v^2-\frac32\delta v^2=\frac32\beta v^2 .
+\]
+On the other hand $\frac{v^2}8=\frac32\cdot\frac1{12}v^2=\frac32\beta v^2+\frac32hv^2$ and
+$\frac32hv^2\le\frac{x^2v^2}{960}\le\frac{x^2v^2}{500}=\frac{\delta x^2}2$. Together these give
+\eqref{eq:H2red}. Theorem~\ref{thm:lowerq} and $(1+t)^{-1/2}\ge1-t/2$ yield
+\[
+  R\ge(1+\beta'v^2)^{-1/2}\ge1-\frac{\beta v^2}2-\frac{\delta v^2}2=1-c_2v^2-\frac{v^4}{500}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:inverse}]
+By Theorem~\ref{thm:upper}, $\rho^2(1+\beta v^2)\le v^2$, i.e.\ $v^2(1-\beta\rho^2)\ge\rho^2>0$;
+this forces $\beta\rho^2<1$ and gives $v\ge\rho/\sqrt{1-\beta\rho^2}$ ($\beta=\beta(x)>0$). By
+Theorem~\ref{thm:lowerG}, $G(v)\le\rho$; as $G$ is a strictly increasing bijection of
+$[0,\infty)$ onto $[0,\sqrt{2\pi})$, $\rho<\sqrt{2\pi}$ implies $v\le G^{-1}(\rho)$. Substitute
+$\rho=\sN\sqrt T/L$ and $v=\sB\sqrt T$.
+\end{proof}
+
+\section{Formalization}\label{sec:formal}
+
+The Lean~4 development (directory \texttt{lean/}, Mathlib \cite{mathlib} as the only
+dependency, pinned version) formalizes the analytic core. It starts from the integrals
+\texttt{bachTV x }$\rho=A(x,\rho)$, \texttt{blackTV x v} $=B(x,v)$, \texttt{Gfun v} $=G(v)$,
+\texttt{sfac x} $=S(x)$ and \texttt{betaU x} $=\beta(x)$, and the implied-volatility relation
+\eqref{eq:ivp} appears as the hypothesis
+\texttt{hsol : sfac x * bachTV x }$\rho$\texttt{ = blackTV x v} together with $0\le\rho$, $0<v$.
+(In Lean \texttt{x / 0 = 0}, which changes the integrands only at $u=0$.)
+
+\begin{center}\small
+\begin{tabular}{p{3.2cm}p{6.6cm}p{3.4cm}}
+\toprule
+Paper & Lean declaration & Extent\\
+\midrule
+Lemma~\ref{lem:tv} & --- & paper only\\
+Lemma~\ref{lem:ivp}(a) & \texttt{bachTV\_strictMonoOn}, \texttt{blackTV\_strictMonoOn} & strict monotonicity\\
+Lemma~\ref{lem:ivp}(b),(c) & --- & paper only\\
+Remark~\ref{rem:atm} & \texttt{atm\_solution} & formalized\\
+Lemma~\ref{lem:comp} & \texttt{super\_comparison}, \texttt{sub\_comparison} & formalized\\
+Lemma~\ref{lem:elem} & \texttt{sinh\_le\_mul\_exp\_sq}, \texttt{log\_sfac\_le}, \texttt{betaU\_le} & formalized\\
+Lemma~\ref{lem:elem2} & --- & paper only\\
+Theorem~\ref{thm:upper} & \texttt{upper\_bound}, \texttt{le\_self\_of\_sol} & formalized (non-strict)\\
+Theorem~\ref{thm:lowerG} & \texttt{lower\_bound\_G}, \texttt{Gfun\_le} & formalized (without the equality case)\\
+Theorem~\ref{thm:lowerq} & \texttt{lower\_bound\_quadratic} & formalized\\
+Corollary~\ref{cor:explicit} & \texttt{lower\_bound\_explicit} & formalized\\
+Theorem~\ref{thm:mono} & \texttt{ratio\_strictAnti} & formalized\\
+Theorem~\ref{thm:uniform}, Cor.~\ref{cor:inverse} & --- & paper only\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\emph{Differences between the Lean and the paper statements.}
+(1) The Lean theorems are statements about solutions $\rho\ge0$ of \eqref{eq:ivp}; the
+identification of such $\rho$ with $\sN\sqrt T/L$ (Lemmas~\ref{lem:tv}, \ref{lem:ivp}(b),(c)) is
+proved in the paper only. Theorem~\ref{thm:mono} is stated in Lean for two solutions
+$\rho_1,\rho_2$ of \eqref{eq:ivp} at $v_1<v_2$.
+(2) Bounds on $R$ are stated for $\rho=Rv$, e.g.\ \texttt{upper\_bound} proves
+$\rho\le v/\sqrt{1+\beta(x)v^2}$; this is equivalent since $v>0$.
+(3) The strict inequalities of Remark~\ref{rem:sharp}(d) and the equality case of
+Theorem~\ref{thm:lowerG} are not formalized.
+(4) No external result enters as a hypothesis: the mean value theorem, the fundamental theorem of
+calculus and the power series of $\sinh$ and $\exp$ are taken from Mathlib.
+A non-vacuity check (\texttt{atm\_solution} and an \texttt{example} applying
+\texttt{ratio\_strictAnti} at $x=0$) shows that the hypotheses are satisfiable.
+
+\section{Numerical experiments}\label{sec:num}
+
+The script \texttt{numerics/check\_bounds.py} (synthetic parameters, no market data) computes
+$R(x,v)$ from out-of-the-money time values in multiple precision (mpmath, 40 significant digits)
+by bisection on the normalised Bachelier volatility, on the grid
+\begin{align*}
+x&\in\{0.001,\,0.05,\,0.2,\,0.5,\,1,\,2,\,3,\,5,\,8,\,12,\,20,\,40\},\\
+v&\in\{0.01,\,0.05,\,0.2,\,0.5,\,1,\,1.5,\,2,\,3,\,5,\,8,\,12\}.
+\end{align*}
+These computations are checks, not proofs.
+On all $132$ grid points we found no violation of Theorems~\ref{thm:upper}, \ref{thm:lowerG},
+Corollary~\ref{cor:explicit}, and of Theorem~\ref{thm:lowerq} with the smallest admissible
+$\beta'$ (computed by bisection); on the $60$ points with $v\le1$ no violation of
+Theorem~\ref{thm:uniform}. Along each row and column of the grid, $R$ was strictly decreasing in
+$v$ (Theorem~\ref{thm:mono}) and strictly increasing in $x$ (Conjecture~\ref{conj:x}). On a finer
+$v$-grid ($v\in\{0.05,0.1,0.25,0.5,0.75,1\}$) the quantity $(R-1+c_2(x)v^2)/v^4$ ranged in
+$[9.6\cdot10^{-5},\,1.5624\cdot10^{-3}]$, compared with the proven range $[-1/500,1/384]$; its
+minimum is positive (consistent with Conjecture~\ref{conj:lower}) and its maximum is close to $1/640$, the
+coefficient of $v^4$ in $G(v)/v=1-v^2/24+v^4/640-\dots$ (the case $x=0$). Finally the
+inequality of Lemma~\ref{lem:elem2}(iv) was checked at $x=i/50$, $i=1,\dots,4000$ (no violation).
+The second-order coefficient was also checked directly: for $x\in\{0.3,1,4,10\}$ and
+$v\in\{10^{-2},10^{-3}\}$, the difference $c_2(x)-(1-R)/v^2$ was positive and below
+$1.6\cdot10^{-7}$ for $v=10^{-2}$ and below $1.6\cdot10^{-9}$ for $v=10^{-3}$, consistent with
+an error of order $v^2$ (last block of the script).
+
+\section{Limitations and open questions}\label{sec:open}
+
+\begin{conjecture}\label{conj:x}
+For fixed $v>0$, $x\mapsto R(x,v)$ is strictly increasing on $[0,\infty)$.
+\end{conjecture}
+
+This is consistent with Theorem~\ref{thm:lowerG} (the minimum $G(v)/v$ is attained at $x=0$),
+with Remark~\ref{rem:sharp}(c), and with the numerical experiments, but we have no proof.
+
+\begin{conjecture}\label{conj:lower}
+$R(x,v)\ge1-c_2(x)v^2$ for all $x\in\R$ and $v>0$.
+\end{conjecture}
+
+At $x=0$ this holds since $G(v)\ge v-v^3/24$; for $v>\sqrt{24}$ it is trivial. It would sharpen
+the lower half of Theorem~\ref{thm:uniform}. Further limitations: the constants $1/500$ and
+$1/384$ in Theorem~\ref{thm:uniform} are not optimal (numerically the largest value of
+$(R-1+c_2v^2)/v^4$ on our grid is close to $1/640$, the coefficient of $v^4$ in $G(v)/v$); the
+bounds are not sharp as $v\to\infty$; and the results concern the two pricing formulas only
+(zero rate or forward prices, no dividends beyond their effect on the forward).
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

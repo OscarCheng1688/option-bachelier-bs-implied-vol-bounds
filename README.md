@@ -9,33 +9,56 @@ mean of `F` and `K` (`L = F` at the money). The paper studies the ratio
 
     R(x, v) = σ_N / (L σ_B),
 
-which depends only on `(x, v)`, and proves bounds that hold for **all** strikes and all
-volatility levels:
+which depends only on `(x, v)` (Lemma 2.2), and proves bounds that hold for **all** strikes:
 
 * Theorem 3.1: `R ≤ (1 + β(x) v²)^(-1/2) < 1`, where `β(x) = 2 log S(x) / x²`,
   `S(x) = sinh(x/2)/(x/2)`, `β(0) = 1/12`.
 * Theorem 3.2: `R ≥ G(v)/v`, where `G(v) = √(2π)(2Φ(v/2) − 1)`; equality holds iff `x = 0`.
-* Theorem 3.3 and Corollary 3.4: lower bounds of the form `R ≥ (1 + β v²)^(-1/2)`.
+* Theorem 3.3 and Corollary 3.4: lower bounds of the form `R ≥ (1 + β' v²)^(-1/2)` that agree
+  with the upper bound to second order in `v`.
 * Theorem 3.5: `v ↦ R(x, v)` is strictly decreasing.
+* Theorem 3.6: for all `x` and `0 < v ≤ 1`,
+  `−v⁴/500 ≤ R − (1 − β(x)v²/2) ≤ v⁴/384` (strike-uniform second-order expansion).
+* Corollary 3.7: bounds for `σ_B` in terms of `σ_N`.
 
 All statements are about the Black and Bachelier pricing formulas (pure mathematics); no market
-data is used.
+data is used. Conjectures (monotonicity of `R` in `|x|`; `R ≥ 1 − β(x)v²/2`) are stated as
+conjectures in Section 7 of the paper and are supported by numerical experiments only.
 
 ## Status
 
+Lean: the last passing cloud build with the current Lean code is
+[run 51736031782](https://github.com/OscarCheng1688/option-bachelier-bs-implied-vol-bounds/actions/runs/51736031782)
+(build pass, no forbidden constructs, standard axioms only); see `CLAIMS.md` for the exact
+correspondence between paper statements and Lean declarations.
+
 | ID | Statement | Complete proof in paper | Lean | Review |
 |----|-----------|-------------------------|------|--------|
-| C1 | Time-value integral representations (Lemmas 2.1–2.2) | in progress | not formalized (paper only) | not yet reviewed |
-| C2 | Implied-vol equation, uniqueness (Lemma 2.3) | in progress | partial (uniqueness) | not yet reviewed |
-| C3 | Comparison principle (Lemma 2.4) | in progress | pending CI | not yet reviewed |
-| C4 | Elementary inequalities (Lemma 2.5) | in progress | pending CI | not yet reviewed |
-| C5 | Upper bound (Theorem 3.1) | in progress | pending CI | not yet reviewed |
-| C6 | Lower bound by G (Theorem 3.2) | in progress | pending CI | not yet reviewed |
-| C7 | Quadratic lower bound (Theorem 3.3) | in progress | pending CI | not yet reviewed |
-| C8 | Explicit lower bound (Corollary 3.4) | in progress | pending CI | not yet reviewed |
-| C9 | Monotonicity in v (Theorem 3.5) | in progress | pending CI | not yet reviewed |
+| C1 | Time-value representations (Lemma 2.1) | yes | not formalized (paper only) | not yet reviewed |
+| C2 | Implied-vol equation, existence/uniqueness (Lemma 2.2) | yes | partial (strict monotonicity only) | not yet reviewed |
+| C0 | At-the-money solution (Remark 2.3) | yes | formalized (`atm_solution`) | not yet reviewed |
+| C3 | Comparison principle (Lemma 2.4) | yes | formalized | not yet reviewed |
+| C4 | Elementary inequalities (Lemma 2.5) | yes | formalized | not yet reviewed |
+| C12 | Quartic bound for log S, monotonicity of β (Lemma 2.6) | yes | not formalized (paper only) | not yet reviewed |
+| C5 | Upper bound (Theorem 3.1) | yes | formalized (non-strict form) | not yet reviewed |
+| C6 | Lower bound by G (Theorem 3.2) | yes | formalized (without equality case) | not yet reviewed |
+| C7 | Quadratic lower bound (Theorem 3.3) | yes | formalized | not yet reviewed |
+| C8 | Explicit lower bound (Corollary 3.4) | yes | formalized | not yet reviewed |
+| C9 | Monotonicity in v (Theorem 3.5) | yes | formalized | not yet reviewed |
+| C10 | Uniform second-order expansion (Theorem 3.6) | yes | not formalized (paper only) | not yet reviewed |
+| C11 | Inverse bounds (Corollary 3.7) | yes | not formalized (paper only) | not yet reviewed |
 
-See `CLAIMS.md` for the exact correspondence between paper statements and Lean declarations.
+"Formalized" refers to the statement about solutions of the implied-volatility equation
+`S(x) A(x, ρ) = B(x, v)`; its identification with implied volatilities (Lemmas 2.1–2.2) is in
+the paper only.
+
+## Layout
+
+* `paper/` — `main.tex`, `refs.bib`, `main.pdf`.
+* `lean/` — Lean 4 project (`ImpliedVolBounds/Basic.lean`, `Elementary.lean`,
+  `Comparison.lean`, `Bounds.lean`, `Monotone.lean`), `claims.txt`.
+* `numerics/check_bounds.py` — multiple-precision sanity checks (not proofs), synthetic
+  parameters.
 
 ## Reproducing the Lean build
 
