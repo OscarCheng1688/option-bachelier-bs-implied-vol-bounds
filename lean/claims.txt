@@ -17,3 +17,10 @@ C9  ImpliedVolBounds.ratio_strictAnti
 C0  ImpliedVolBounds.atm_solution
 C4  ImpliedVolBounds.betaU_nonneg
 C4  ImpliedVolBounds.quad_three_halves_le
+C12 ImpliedVolBounds.langevin_lower
+C12 ImpliedVolBounds.one_add_log_sfac_ge
+C12 ImpliedVolBounds.star_ineq
+C10 ImpliedVolBounds.upper_bound_taylor
+C10 ImpliedVolBounds.lower_bound_taylor
+C10 ImpliedVolBounds.taylor_bounds
+C10 ImpliedVolBounds.taylor_remainder
