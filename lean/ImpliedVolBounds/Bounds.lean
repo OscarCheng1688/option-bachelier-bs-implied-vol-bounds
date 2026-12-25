@@ -84,7 +84,7 @@ lemma Gfun_le {w : ℝ} (hw : 0 ≤ w) : Gfun w ≤ w / Real.sqrt (1 + 1 / 12 * 
       linarith
   have h : (0:ℝ) / Real.sqrt (1 + 1 / 12 * (0:ℝ) ^ 2) - Gfun 0 ≤
       w / Real.sqrt (1 + 1 / 12 * w ^ 2) - Gfun w :=
-    hmono (show (0:ℝ) ∈ Ici (0:ℝ) from le_rfl) (show w ∈ Ici (0:ℝ) from hw) hw
+    hmono (Set.mem_Ici.mpr (le_refl (0:ℝ))) (show w ∈ Ici (0:ℝ) from hw) hw
   rw [zero_div, Gfun_zero, sub_zero] at h
   linarith
 

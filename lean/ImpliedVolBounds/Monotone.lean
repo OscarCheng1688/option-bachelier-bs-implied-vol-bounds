@@ -157,4 +157,10 @@ theorem ratio_strictAnti {x v₁ v₂ ρ₁ ρ₂ : ℝ} (hv₁ : 0 < v₁) (hv 
   rw [div_lt_iff₀ hv₂]
   exact hρ₂lt
 
+/-- Non-vacuity check: at `x = 0` one has `ρ = G(v)` (`atm_solution`), and Theorem 3.5 gives
+the non-trivial inequality `G(2)/2 < G(1)/1`. -/
+example : Gfun 2 / 2 < Gfun 1 / 1 :=
+  ratio_strictAnti (x := 0) one_pos one_lt_two (Gfun_pos one_pos).le (Gfun_pos two_pos).le
+    (atm_solution 1) (atm_solution 2)
+
 end ImpliedVolBounds
