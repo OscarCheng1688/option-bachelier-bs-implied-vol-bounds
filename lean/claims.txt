@@ -42,3 +42,9 @@ C2  ImpliedVolBounds.continuousOn_rhoSol
 C12 ImpliedVolBounds.betaU_anti
 C13 ImpliedVolBounds.rho_mono_abs
 C13 ImpliedVolBounds.rho_eq_of_abs_eq
+C13 ImpliedVolBounds.rho_strictMono_abs
+C13 ImpliedVolBounds.ratio_tendsto_one
+C12 ImpliedVolBounds.betaU_strictAnti
+C12 ImpliedVolBounds.log_sfac_le_abs
+C3  ImpliedVolBounds.super_comparison_strict
+C6  ImpliedVolBounds.Gfun_lt_of_ne
