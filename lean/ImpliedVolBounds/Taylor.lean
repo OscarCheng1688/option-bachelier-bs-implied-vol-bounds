@@ -99,8 +99,9 @@ lemma pointwise_taylor (x : ℝ) {κ w : ℝ} (hκ : 0 ≤ κ) (hw : 0 < w) (hu 
     rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero 2 hw.ne')]
   have hA2 : (x / (w * (1 - κ * w ^ 2))) ^ 2 = (x / w) ^ 2 / (1 - κ * w ^ 2) ^ 2 := by
     first
-      | ring
-      | rw [← div_div, div_pow]
+      | (rw [← div_div, div_pow]; done)
+      | (rw [div_pow, div_pow, div_pow, mul_pow, div_div]; done)
+      | (field_simp; done)
   have hE0 := exponent_ineq (B := x / w) (t := w ^ 2) (m := 1 - κ * w ^ 2) hκ (pow_pos hw 2)
     rfl hm (by rw [← hx2]; exact hstar)
   have hE : κ * x ^ 2 + -((x / (w * (1 - κ * w ^ 2))) ^ 2 - (x / w) ^ 2) / 2 +
