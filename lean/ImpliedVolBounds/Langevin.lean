@@ -190,7 +190,7 @@ lemma Ffun_deriv_nonneg {y : ℝ} (hy : 0 < y) :
     linarith
   · -- `y > 5/2`
     have hs : 0 < Real.sinh y := Real.sinh_pos_iff.mpr hy
-    have hc1 : 1 ≤ Real.cosh y / Real.sinh y := (one_le_div hs).mpr Real.sinh_lt_cosh.le
+    have hc1 : 1 ≤ Real.cosh y / Real.sinh y := (one_le_div hs).mpr (Real.sinh_lt_cosh y).le
     have hinv : y⁻¹ ≤ 2 / 5 := by
       have h := inv_anti₀ (by norm_num : (0:ℝ) < 5 / 2) hy5.le
       have e2 : ((5:ℝ) / 2)⁻¹ = 2 / 5 := by norm_num
