@@ -46,7 +46,8 @@ show that the second-order Taylor polynomial is a lower bound:
   0\;\le\;R-\Bigl(1-\frac{\beta(x)}{2}v^2\Bigr)\;\le\;\frac38\beta(x)^2v^4\;\le\;\frac{v^4}{384}
   \qquad(x\in\R,\ v>0),
 \]
-an explicit and strike-uniform version of the small-maturity expansion of Grunspan. The proofs use vega
+an explicit and strike-uniform version of the small-maturity expansion of Grunspan. The
+strike-uniform constant $1/384$ can be lowered to $1/640$, and $1/640$ is optimal. The proofs use vega
 representations that turn the implied-volatility relation into a separable differential
 equation, and a comparison principle for its sub- and super-solutions. The comparison
 principle and the bounds for the implied-volatility equation (Theorems 3.1--3.6) are formalized
@@ -111,6 +112,11 @@ Let $\beta(x)=2\ln S(x)/x^2$ ($\beta(0)=1/12$) and $G(v)=\int_0^v e^{-w^2/8}\,dw
   uniform in the strike. (For small $v$ the monotonicity is visible in the expansion of
   \cite[Cor.~2]{Gru11}, since $c_2=\beta/2$ is decreasing in $|x|$; the point here is that it holds
   for every $v>0$.)
+\item Theorem~\ref{thm:sharp4}: the remainder bound of Theorem~\ref{thm:uniform} improves to
+  $0\le R-(1-\frac12\beta(x)v^2)\le\min\{\frac38\beta(x)^2,\frac1{640}\}\,v^4$, and $1/640$ is the
+  optimal strike-uniform constant (the $v^4$-coefficient of $G(v)/v$). The proof uses the
+  super-solution $w\mapsto w(1-\frac12\beta(x)w^2+w^4/640)$ and the scalar inequality
+  $(1+\ln S(x))^2\le1+x^2/12+x^4/960$ (Lemma~\ref{lem:elem2}(vii)).
 \end{itemize}
 All results concern the Black and Bachelier pricing \emph{formulas}; no statement about market
 data is made. The method (Section~\ref{sec:prelim}) is elementary: differentiating both pricing
@@ -287,6 +293,7 @@ $c_2(x)=\beta(x)/2=\ln S(x)/x^2$ ($c_2(0)=1/24$),
 \[
   3c_2(x)+\tfrac32\,x^2c_2(x)^2\;\ge\;\tfrac18 .
 \]
+\item[(vii)] $\bigl(1+\ln S(x)\bigr)^2\le1+\dfrac{x^2}{12}+\dfrac{x^4}{960}$ for all $x$.
 \end{enumerate}
 \end{lemma}
 
@@ -341,6 +348,32 @@ $25y^2\le81+27y^2$; again $F'(y)\ge0$. Hence $F\ge0$ on $(0,\infty)$; with $y=|x
 ($y^2/3=x^2/12$) this is the first form of (vi). For the second form put $\ell=\ln S(x)=c_2x^2\ge0$:
 $(1+\ell)^2\ge1+x^2/12$ means $2\ell+\ell^2\ge x^2/12$, i.e.\ (dividing by $x^2>0$)
 $2c_2+c_2^2x^2\ge1/12$, which is the stated inequality multiplied by $2/3$.
+
+(vii) For $x=0$ this reads $1\le1$. For $y>0$ let $Q(y)=1+y^2/3+y^4/60$ and
+$F_2(y)=\sqrt{Q(y)}-1-f(y)$; then $F_2(y)\to0$ as $y\downarrow0$ and
+\[
+  F_2'(y)=\frac{y\,(10+y^2)}{30\sqrt{Q(y)}}-\Bigl(\coth y-\frac1y\Bigr).
+\]
+We use the upper bound
+\begin{equation}\label{eq:pade}
+  \coth y-\frac1y\;\le\;\frac{y\,(35+y^2)}{105+10y^2}\qquad(y>0).
+\end{equation}
+After multiplication by $y\sinh y\,(105+10y^2)>0$, \eqref{eq:pade} is equivalent to $P_0(y)\ge0$,
+where $P_0(y)=(y^4+45y^2+105)\sinh y-(10y^3+105y)\cosh y$. A direct computation gives
+$P_0'=yP_1$, $P_1'=yP_2$, $P_2'=yP_3$ and $P_3'(y)=y\sinh y$, where
+\[
+  P_1(y)=(y^3+15y)\cosh y-(6y^2+15)\sinh y,\quad P_2(y)=(y^2+3)\sinh y-3y\cosh y,\quad
+  P_3(y)=y\cosh y-\sinh y .
+\]
+Since $P_0(0)=P_1(0)=P_2(0)=P_3(0)=0$, we get successively $P_3,P_2,P_1,P_0\ge0$ on
+$[0,\infty)$, which proves \eqref{eq:pade}. Put $u=y^2$. By \eqref{eq:pade},
+$F_2'(y)\ge y\,\bigl[\frac{10+u}{30\sqrt{Q}}-\frac{35+u}{105+10u}\bigr]$, and the bracket is
+nonnegative because
+\[
+  (10+u)^2(105+10u)^2-900\,(35+u)^2\Bigl(1+\frac u3+\frac{u^2}{60}\Bigr)=5u^2\,(17u^2+550u+4550)\ge0 .
+\]
+Hence $F_2'\ge0$ and $F_2\ge0$ on $(0,\infty)$, i.e.\ $1+f(y)\le\sqrt{Q(y)}$. With $y=|x|/2$
+($y^2/3=x^2/12$, $y^4/60=x^4/960$) and $1+f(y)>0$ this is (vii).
 \end{proof}
 
 \section{Main results}\label{sec:main}
@@ -403,6 +436,16 @@ with $R(0,v)=G(v)/v$ and $R(x,v)\to1$ as $|x|\to\infty$. Consequently $\inf_xR(x
 attained only at $x=0$, and $\sup_xR(x,v)=1$, not attained: the bounds $G(v)/v\le R<1$ of
 Theorems~\ref{thm:lowerG} and \ref{thm:upper} are the best bounds that hold uniformly in the
 strike.
+\end{theorem}
+
+\begin{theorem}[optimal fourth-order constant]\label{thm:sharp4}
+For all $x\in\R$ and $v>0$,
+\[
+  0\;\le\;R(x,v)-\bigl(1-c_2(x)v^2\bigr)\;\le\;\min\Bigl\{\frac32\,c_2(x)^2,\ \frac1{640}\Bigr\}\,v^4 .
+\]
+The constant $1/640$ cannot be decreased:
+$\sup_{x\in\R,\,v>0}v^{-4}\bigl(R(x,v)-1+c_2(x)v^2\bigr)=1/640$, the supremum being approached
+for $x=0$ and $v\to0$.
 \end{theorem}
 
 \begin{remark}[sharpness]\label{rem:sharp}
@@ -553,6 +596,118 @@ $\beta_1=\beta(x)+v^2/(4x^2)$, and $\beta_1\to0$ as $|x|\to\infty$ because $\bet
 (Lemma~\ref{lem:elem2}(v)).
 \end{proof}
 
+\begin{proof}[Proof of Theorem~\ref{thm:sharp4}]
+Write $\kappa=c_2(x)$ and $\gamma=24\kappa=12\beta(x)\in(0,1]$ (Lemmas~\ref{lem:elem}(ii) and
+\ref{lem:elem2}(v); $\gamma=1$ for $x=0$). The lower bound and the bound $\frac32\kappa^2v^4$ are
+Theorem~\ref{thm:uniform}. Since $\frac32\kappa^2=\gamma^2/384$, that bound is at most $v^4/640$
+when $\gamma^2\le3/5$. It remains to prove $R\le1-\kappa v^2+v^4/640$ when $\gamma^2>3/5$, so let
+$\gamma\in(\sqrt{3/5},1]\subset(\frac34,1]$. Put $\delta=1-\gamma\in[0,\frac14)$,
+$\ell=\ln S(x)=\kappa x^2\ge0$ and
+\[
+  k=\frac{2\gamma}{\gamma^2-3/5},\qquad \ell_{\max}=\delta k=\frac{2\gamma(1-\gamma)}{\gamma^2-3/5}.
+\]
+
+\emph{Step 1: reduction.} Let $\theta(w)=w\,g(w)$ with $g(w)=1-\kappa w^2+w^4/640$, $w\in[0,v]$.
+In the variable $s=w^2/8$,
+\[
+  g(w)=\Gamma(s):=1-\frac{\gamma s}3+\frac{s^2}{10},\qquad
+  \theta'(w)=1-3\kappa w^2+\frac{w^4}{128}=\Theta(s):=1-\gamma s+\frac{s^2}2 .
+\]
+Both are positive for $s\ge0$, since $\gamma\le1$ gives $\Theta(s)\ge1-s+s^2/2>0$ and
+$\Gamma(s)\ge1-s/3+s^2/10>0$. So $\theta$ is a polynomial with $\theta(0)=0$ and $\theta>0$ on
+$(0,v]$, and we verify the inequality of Lemma~\ref{lem:comp}(a) with $c=S(x)$. We have
+$\varphi(x/\theta(w))=\varphi(x/w)\exp\bigl(-\frac{x^2}{2w^2}(g(w)^{-2}-1)\bigr)$, $S(x)=e^\ell$ and
+$\frac{x^2}{2w^2}=\frac{3\ell}{2\gamma s}$ (as $x^2=24\ell/\gamma$). Taking logarithms, the
+inequality at $w\in(0,v)$ becomes
+\begin{equation}\label{eq:sharpred}
+  \Lambda(s):=\ln\Theta(s)+s\;\ge\;\ell\,H(s),\qquad
+  H(s):=\frac{3}{2\gamma s}\Bigl(\frac1{\Gamma(s)^2}-1\Bigr)-1,\qquad s=\frac{w^2}8>0 .
+\end{equation}
+
+\emph{Step 2: two identities.} Let
+$M(s)=\frac1{10}+\frac{\gamma^2}9-\bigl(\frac\gamma{15}-\frac3{200\gamma}\bigr)s+\frac{s^2}{100}$
+and $N(s)=\frac\gamma3-\bigl(\frac3{10}-\frac{\gamma^2}9\bigr)s-\frac{\gamma s^2}{15}+\frac{s^3}{100}$.
+Expanding the polynomials one checks
+\[
+  \Gamma(s)^2H(s)=s\Bigl(\frac{\gamma^2-3/5}{2\gamma}-s\,M(s)\Bigr),\qquad
+  \Gamma(s)^2-\Theta(s)=s\,N(s);
+\]
+in particular $\ell_{\max}\Gamma(s)^2H(s)=\delta s\,\bigl(1-ksM(s)\bigr)$.
+
+\emph{Step 3: the size of $\ell$.} Let $x\ne0$. Lemma~\ref{lem:elem2}(vii) gives
+$2\ell+\ell^2\le x^2/12+x^4/960$; dividing by $x^2$ and using $\ell=\kappa x^2$, $\kappa=\gamma/24$,
+\[
+  \frac{x^2(\gamma^2-3/5)}{576}=x^2\Bigl(\kappa^2-\frac1{960}\Bigr)\le\frac1{12}-2\kappa=\frac{\delta}{12},
+\]
+so $x^2\le48\delta/(\gamma^2-3/5)$ and $\ell=\gamma x^2/24\le\ell_{\max}$. For $x=0$,
+$\ell=0\le\ell_{\max}$.
+
+\emph{Step 4: a lower bound for $\Lambda$.} Write $\Theta(s)=\Theta_0(s)+\delta s$ with
+$\Theta_0(s)=1-s+s^2/2$. Since $\frac{d}{ds}\bigl(e^s\Theta_0(s)\bigr)=e^ss^2/2\ge0$,
+$\Theta_0(s)\ge e^{-s}$, i.e.\ $\ln\Theta_0(s)+s\ge0$. With $\ln z\ge1-1/z$,
+\[
+  \Lambda(s)=\bigl(\ln\Theta_0(s)+s\bigr)+\ln\frac{\Theta(s)}{\Theta_0(s)}
+  \;\ge\;1-\frac{\Theta_0(s)}{\Theta(s)}=\frac{\delta s}{\Theta(s)}\;\ge\;0 .
+\]
+
+\emph{Step 5: a polynomial inequality.} We claim $\Gamma(s)^2\ge\Theta(s)\bigl(1-ksM(s)\bigr)$ for
+$s\ge0$. By Step 2, $\Gamma^2-\Theta\,(1-ksM)=s\,(N+kM\Theta)$. Here $M>0$, because
+$0\le\frac\gamma{15}-\frac3{200\gamma}\le\frac1{15}$ and $\frac s{15}\le\frac{s^2}{100}+\frac19$
+give $M\ge\frac{\gamma^2}9-\frac1{90}>0$; moreover $\Theta>0$ and $k\ge5$ (equivalent to
+$(5\gamma+3)(\gamma-1)\le0$). Hence $N+kM\Theta\ge B:=N+5M\Theta$, and expanding,
+\[
+  B(s)=b_0-b_1s+b_2s^2-b_3s^3+\frac{s^4}{40}
+  =\bigl(b_0-b_1s+a\,s^2\bigr)+\frac{s^2}{40}\,(s-20b_3)^2,\qquad a:=b_2-10b_3^2,
+\]
+with
+\[
+  b_0=\frac12+\frac\gamma3+\frac{5\gamma^2}9,\quad
+  b_1=\frac{200\gamma^4-40\gamma^3+300\gamma^2+108\gamma-27}{360\gamma},\quad
+  b_2=\frac9{40}-\frac\gamma{15}+\frac{11\gamma^2}{18},\quad
+  b_3=\frac{260\gamma^2-12\gamma-45}{1200\gamma}.
+\]
+It remains to show $a>0$ and $b_1^2<4b_0a$ for $\gamma\in[\frac34,1]$; then
+$b_0-b_1s+as^2>0$ and $B\ge0$. Substitute $\gamma=(3+\tau)/4$, $\tau\in[0,1]$. Then
+\[
+  144000\,\gamma^2a=\tfrac{536139}{16}+\tfrac{111159}{4}\tau+\tfrac{58473}{8}\tau^2
+  +\tfrac{3615}{4}\tau^3+\tfrac{1275}{16}\tau^4>0,
+\]
+and $324000\,\gamma^2\,(4b_0a-b_1^2)=\sum_{j=0}^8a_j\tau^j$ with
+\[
+\begin{aligned}
+  (a_0,\dots,a_8)=\Bigl(&\tfrac{285315291}{2048},\ \tfrac{9615753}{128},\ -\tfrac{14462955}{512},\
+  -\tfrac{4161429}{128},\ -\tfrac{12633975}{1024},\\
+  &-\tfrac{350325}{128},\ -\tfrac{195875}{512},\ -\tfrac{4375}{128},\ -\tfrac{3125}{2048}\Bigr).
+\end{aligned}
+\]
+Since $a_1>0$ and $\sum_{j=2}^8|a_j|<76253<139314<a_0$, this is positive for $\tau\in[0,1]$. (The
+expansions in Steps 2 and 5 are routine; we also checked them with the computer algebra system
+SymPy.)
+
+\emph{Step 6: conclusion.} Let $s>0$. If $H(s)\le0$, then $\Lambda(s)\ge0\ge\ell H(s)$ by Step 4.
+If $H(s)>0$, Steps 3, 2, 5 and 4 give
+\[
+  \ell H(s)\le\ell_{\max}H(s)=\frac{\delta s\,\bigl(1-ksM(s)\bigr)}{\Gamma(s)^2}
+  \le\frac{\delta s}{\Theta(s)}\le\Lambda(s).
+\]
+Thus \eqref{eq:sharpred} holds for all $s>0$, and Lemma~\ref{lem:comp}(a) gives
+$\rho\le\theta(v)$, i.e.\ $R\le g(v)=1-\kappa v^2+v^4/640$.
+
+\emph{Optimality.} At $x=0$, $c_2(0)=1/24$ and, by Remark~\ref{rem:atm},
+$R=G(v)/v=\sum_{n\ge0}\frac{(-1)^nv^{2n}}{8^n\,n!\,(2n+1)}
+=1-\frac{v^2}{24}+\frac{v^4}{640}-\frac{v^6}{21504}+\cdots$. For $0<v\le1$ the terms decrease
+in absolute value, so $v^{-4}\bigl(R-1+v^2/24\bigr)\ge\frac1{640}-\frac{v^2}{21504}$, which tends to
+$\frac1{640}$ as $v\to0$.
+\end{proof}
+
+\begin{remark}
+In the proof of Theorem~\ref{thm:sharp4}, $\Lambda(s)=\delta s+O(s^2)$ and
+$\ell H(s)=\ell s(\gamma^2-3/5)/(2\gamma)+O(s^2)$ as $s\to0$, so the first-order part of
+\eqref{eq:sharpred} is exactly $\ell\le\ell_{\max}$, i.e.\ (Step 3) the inequality of
+Lemma~\ref{lem:elem2}(vii), whose two sides agree up to order $x^4$ at $x=0$. At $x=0$ the
+coefficient $1/640$ in $\theta$ is the smallest one for which $\Lambda\ge0$ near $s=0$.
+\end{remark}
+
 \section{Formalization}\label{sec:formal}
 
 The Lean~4 development (directory \texttt{lean/}, Mathlib \cite{mathlib} as the only
@@ -584,6 +739,8 @@ Theorem~\ref{thm:mono} & \texttt{ratio\_strictAnti} & formalized\\
 Theorem~\ref{thm:uniform} & \texttt{upper\_bound\_taylor}, \texttt{lower\_bound\_taylor}, \texttt{taylor\_bounds}, \texttt{taylor\_remainder} & formalized\\
 Corollary~\ref{cor:inverse} & --- & paper only\\
 Theorem~\ref{thm:strike} & --- & paper only\\
+Lemma~\ref{lem:elem2} (vii), \eqref{eq:pade} & --- & paper only\\
+Theorem~\ref{thm:sharp4} & --- & paper only\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -619,17 +776,22 @@ v&\in\{0.01,\,0.05,\,0.2,\,0.5,\,1,\,1.5,\,2,\,3,\,5,\,8,\,12\}.
 These computations are checks, not proofs.
 On all $132$ grid points we found no violation of Theorems~\ref{thm:upper}, \ref{thm:lowerG},
 Corollary~\ref{cor:explicit}, and of Theorem~\ref{thm:lowerq} with the smallest admissible
-$\beta'$ (computed by bisection), and of Theorem~\ref{thm:uniform}.
+$\beta'$ (computed by bisection), and of Theorems~\ref{thm:uniform} and \ref{thm:sharp4}.
 Along each row and column of the grid, $R$ was strictly decreasing in
 $v$ (Theorem~\ref{thm:mono}) and strictly increasing in $x$ (Theorem~\ref{thm:strike}). On a finer
 $v$-grid ($v\in\{0.05,0.1,0.25,0.5,0.75,1\}$) the quantity $(R-1+c_2(x)v^2)/v^4$ ranged in
-$[9.6\cdot10^{-5},\,1.5624\cdot10^{-3}]$, compared with the proven range $[0,1/384]$; its
-maximum is close to $1/640$, the
-coefficient of $v^4$ in $G(v)/v=1-v^2/24+v^4/640-\dots$ (the case $x=0$). The lower bound of
+$[9.6\cdot10^{-5},\,1.5624\cdot10^{-3}]$, inside the range $[0,1/640]$ of
+Theorem~\ref{thm:sharp4}; its maximum is close to $1/640=1.5625\cdot10^{-3}$, the
+coefficient of $v^4$ in $G(v)/v=1-v^2/24+v^4/640-\dots$ (the case $x=0$). Where
+Theorem~\ref{thm:sharp4} improves Theorem~\ref{thm:uniform} ($24c_2(x)>\sqrt{3/5}$, i.e.\
+$|x|<6.673$), we also checked it at the $90$ points $x\in\{0.001,0.5,1,2,3,4,5,6,6.6\}$,
+$v\in\{0.1,0.3,0.6,1,1.5,2,2.5,3,4,6\}$: no violation, largest value of
+$(R-1+c_2v^2)/v^4$ equal to $1.56204\cdot10^{-3}$. The lower bound of
 Theorem~\ref{thm:uniform} was also checked where it is not trivial, at the $110$ points
 $v=\frac j{12}c_2(x)^{-1/2}$, $j=1,\dots,11$, for ten values $x\in[0.001,25]$; the smallest value of
-$R-(1-c_2(x)v^2)$ was $4.3\cdot10^{-5}$. Finally the inequalities of Lemma~\ref{lem:elem2}(iv),(vi)
-and \eqref{eq:langevin} (with $y=x/2$) were checked at $x=i/50$, $i=1,\dots,4000$ (no violation).
+$R-(1-c_2(x)v^2)$ was $4.3\cdot10^{-5}$. Finally the inequalities of
+Lemma~\ref{lem:elem2}(iv),(vi),(vii), \eqref{eq:langevin} and \eqref{eq:pade} (with $y=x/2$) were
+checked at $x=i/50$, $i=1,\dots,4000$ (no violation).
 The second-order coefficient was also checked directly: for $x\in\{0.3,1,4,10\}$ and
 $v\in\{10^{-2},10^{-3}\}$, the difference $c_2(x)-(1-R)/v^2$ was positive and below
 $1.6\cdot10^{-7}$ for $v=10^{-2}$ and below $1.6\cdot10^{-9}$ for $v=10^{-3}$, consistent with
@@ -637,13 +799,13 @@ an error of order $v^2$ (last block of the script).
 
 \section{Limitations and open questions}\label{sec:open}
 
-(1) The constant $1/384$ in Theorem~\ref{thm:uniform} is not optimal. The largest value of
-$(R-1+c_2v^2)/v^4$ found numerically (Section~\ref{sec:num}) is $1.5624\cdot10^{-3}$, just below
-$1/640=1.5625\cdot10^{-3}$, the coefficient of $v^4$ in $G(v)/v=1-v^2/24+v^4/640-\dots$ (the case
-$x=0$, $v\to0$). We do not know whether $\sup_{x,v}(R-1+c_2(x)v^2)/v^4=1/640$.
+(1) Theorem~\ref{thm:sharp4} gives the optimal strike-uniform constant at order $v^4$. We
+have not determined the $x$-dependent coefficient of $v^4$ in the expansion of $R(x,v)$ as
+$v\to0$, nor optimal strike-uniform bounds at higher orders.
 (2) The bounds are not sharp as $v\to\infty$ (Remark~\ref{rem:sharp}(b)).
 (3) Lemma~\ref{lem:tv}, Lemma~\ref{lem:ivp}(b)--(d), Lemma~\ref{lem:elem2}(iv),(v),
-Corollary~\ref{cor:inverse} and Theorem~\ref{thm:strike} are not formalized. A formal proof of
+Lemma~\ref{lem:elem2}(vii), Corollary~\ref{cor:inverse} and Theorems~\ref{thm:strike} and
+\ref{thm:sharp4} are not formalized. A formal proof of
 Theorem~\ref{thm:strike} along the lines above needs the differentiability of
 $w\mapsto\rho(x,w)$ (Lemma~\ref{lem:ivp}(d)) in Lean.
 (4) The results concern the two pricing formulas only (zero rate or forward prices, no dividends

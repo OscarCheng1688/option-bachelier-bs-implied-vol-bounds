@@ -63,7 +63,7 @@ def beta_star(x, v):
 
 xs = ['0.001', '0.05', '0.2', '0.5', '1', '2', '3', '5', '8', '12', '20', '40']
 vs = ['0.01', '0.05', '0.2', '0.5', '1', '1.5', '2', '3', '5', '8', '12']
-viol = {'U': 0, 'G': 0, 'B1': 0, 'Bstar': 0, 'T36_lo': 0, 'T36_hi': 0}
+viol = {'U': 0, 'G': 0, 'B1': 0, 'Bstar': 0, 'T36_lo': 0, 'T36_hi': 0, 'T39': 0}
 Rtab = {}
 for xs_ in xs:
     x = mp.mpf(xs_)
@@ -82,6 +82,7 @@ for xs_ in xs:
         e = r - 1 + c * v * v
         viol['T36_lo'] += not (e >= 0)                          # Theorem 3.6, lower (all v)
         viol['T36_hi'] += not (e <= mp.mpf(3) / 2 * c * c * v ** 4)  # Theorem 3.6, upper (all v)
+        viol['T39'] += not (e <= min(mp.mpf(3) / 2 * c * c, mp.mpf(1) / 640) * v ** 4)  # Theorem 3.9
 print('grid', len(xs), 'x', len(vs), 'violations:', viol)
 
 # monotonicity in v (Theorem 3.5) and in x (Theorem 3.8) on the grid
@@ -119,17 +120,35 @@ for xs_ in ['0.001', '0.1', '0.5', '1', '2', '4', '7', '10', '15', '25']:
 print('Theorem 3.6 lower bound on 110 points with c_2 v^2 < 1: violations', bad,
       ' min of R-(1-c_2 v^2):', mp.nstr(low, 6))
 
+# Theorem 3.9 (upper bound v^4/640) where it improves Theorem 3.6, i.e. 24 c_2(x) > sqrt(3/5)
+# (|x| < 6.673), on 9 x 10 points
+bad, top = 0, mp.mpf(0)
+for xs_ in ['0.001', '0.5', '1', '2', '3', '4', '5', '6', '6.6']:
+    x = mp.mpf(xs_)
+    c = lnS(x) / x ** 2
+    for vs_ in ['0.1', '0.3', '0.6', '1', '1.5', '2', '2.5', '3', '4', '6']:
+        v = mp.mpf(vs_)
+        e = (ratio(x, v) - 1 + c * v * v) / v ** 4
+        bad += not (e <= mp.mpf(1) / 640)
+        top = max(top, e)
+print('Theorem 3.9 on 90 points with |x| < 6.673: violations', bad,
+      ' max of (R-1+c_2 v^2)/v^4:', mp.nstr(top, 8), ' (1/640 =', mp.nstr(mp.mpf(1) / 640, 8), ')')
+
 # Lemma 2.6(iv): log S(x) >= x^2/24 - x^4/2880;  Lemma 2.6(vi): 1 + log S(x) >= sqrt(1 + x^2/12);
 # inequality (eq:langevin): coth y - 1/y >= y/3 - y^3/45
-bad4 = bad6 = badL = 0
+# Lemma 2.6(vii): (1 + log S(x))^2 <= 1 + x^2/12 + x^4/960;
+# inequality (eq:pade): coth y - 1/y <= y(35 + y^2)/(105 + 10 y^2)
+bad4 = bad6 = badL = bad7 = badP = 0
 for i in range(1, 4001):
     x = mp.mpf(i) / 50
     bad4 += not (lnS(x) >= x ** 2 / 24 - x ** 4 / 2880)
     bad6 += not (1 + lnS(x) >= mp.sqrt(1 + x * x / 12))
     y = x / 2
     badL += not (mp.coth(y) - 1 / y >= y / 3 - y ** 3 / 45)
+    bad7 += not ((1 + lnS(x)) ** 2 <= 1 + x * x / 12 + x ** 4 / 960)
+    badP += not (mp.coth(y) - 1 / y <= y * (35 + y * y) / (105 + 10 * y * y))
 print('violations on x = i/50, i=1..4000: Lemma (iv)', bad4, ' Lemma (vi)', bad6,
-      ' Langevin bound (y = x/2)', badL)
+      ' Langevin bound (y = x/2)', badL, ' Lemma (vii)', bad7, ' Pade bound (y = x/2)', badP)
 
 # second-order coefficient: (1 - R)/v^2 versus c_2(x) = lnS(x)/x^2 for small v
 for xs_ in ['0.3', '1', '4', '10']:

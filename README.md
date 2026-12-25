@@ -23,6 +23,9 @@ which depends only on `(x, v)` (Lemma 2.2), and proves bounds that hold for **al
 * Corollary 3.7: bounds for `σ_B` in terms of `σ_N`.
 * Theorem 3.8: for fixed `v`, `R` is strictly increasing in `|x|`, from `G(v)/v` at the money to
   `1` as `|x| → ∞`; so `G(v)/v ≤ R < 1` are the best bounds that hold uniformly in the strike.
+* Theorem 3.9: for all `x` and all `v > 0`,
+  `0 ≤ R − (1 − β(x)v²/2) ≤ min{(3/8)β(x)², 1/640} v⁴`, and `1/640` is the optimal
+  strike-uniform constant (it is the `v⁴`-coefficient of `G(v)/v`).
 
 All statements are about the Black and Bachelier pricing formulas (pure mathematics); no market
 data is used.
@@ -41,7 +44,7 @@ correspondence between paper statements and Lean declarations.
 | C0 | At-the-money solution (Remark 2.3) | yes | formalized (`atm_solution`) | not yet reviewed |
 | C3 | Comparison principle (Lemma 2.4) | yes | formalized | not yet reviewed |
 | C4 | Elementary inequalities (Lemma 2.5) | yes | formalized | not yet reviewed |
-| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)` (Lemma 2.6) | yes | partial ((vi) and the Langevin bound formalized) | not yet reviewed |
+| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)`, `(1 + log S)² ≤ 1 + x²/12 + x⁴/960` (Lemma 2.6) | yes | partial ((vi) and the Langevin bound formalized) | not yet reviewed |
 | C5 | Upper bound (Theorem 3.1) | yes | formalized (non-strict form) | not yet reviewed |
 | C6 | Lower bound by G (Theorem 3.2) | yes | formalized (without equality case) | not yet reviewed |
 | C7 | Quadratic lower bound (Theorem 3.3) | yes | formalized | not yet reviewed |
@@ -50,6 +53,7 @@ correspondence between paper statements and Lean declarations.
 | C10 | Uniform second-order expansion (Theorem 3.6) | yes | formalized | not yet reviewed |
 | C11 | Inverse bounds (Corollary 3.7) | yes | not formalized (paper only) | not yet reviewed |
 | C13 | Monotonicity in the strike (Theorem 3.8) | yes | not formalized (paper only) | not yet reviewed |
+| C14 | Optimal fourth-order constant 1/640 (Theorem 3.9) | yes | not formalized (paper only) | not yet reviewed |
 
 "Formalized" refers to the statement about solutions of the implied-volatility equation
 `S(x) A(x, ρ) = B(x, v)`; its identification with implied volatilities (Lemmas 2.1–2.2) is in
