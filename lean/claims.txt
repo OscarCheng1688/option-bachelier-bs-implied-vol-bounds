@@ -24,3 +24,8 @@ C10 ImpliedVolBounds.upper_bound_taylor
 C10 ImpliedVolBounds.lower_bound_taylor
 C10 ImpliedVolBounds.taylor_bounds
 C10 ImpliedVolBounds.taylor_remainder
+C12 ImpliedVolBounds.pade_upper
+C12 ImpliedVolBounds.sq_one_add_log_sfac_le
+C14 ImpliedVolBounds.upper_bound_sharp
+C14 ImpliedVolBounds.sharp_remainder
+C14 ImpliedVolBounds.sharp_remainder_640
