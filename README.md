@@ -17,13 +17,14 @@ which depends only on `(x, v)` (Lemma 2.2), and proves bounds that hold for **al
 * Theorem 3.3 and Corollary 3.4: lower bounds of the form `R ≥ (1 + β' v²)^(-1/2)` that agree
   with the upper bound to second order in `v`.
 * Theorem 3.5: `v ↦ R(x, v)` is strictly decreasing.
-* Theorem 3.6: for all `x` and `0 < v ≤ 1`,
-  `−v⁴/500 ≤ R − (1 − β(x)v²/2) ≤ v⁴/384` (strike-uniform second-order expansion).
+* Theorem 3.6: for all `x` and all `v > 0`,
+  `0 ≤ R − (1 − β(x)v²/2) ≤ (3/8)β(x)²v⁴ ≤ v⁴/384` (strike-uniform second-order expansion;
+  the second-order Taylor polynomial is a lower bound).
 * Corollary 3.7: bounds for `σ_B` in terms of `σ_N`.
 
 All statements are about the Black and Bachelier pricing formulas (pure mathematics); no market
-data is used. Conjectures (monotonicity of `R` in `|x|`; `R ≥ 1 − β(x)v²/2`) are stated as
-conjectures in Section 7 of the paper and are supported by numerical experiments only.
+data is used. The monotonicity of `R` in `|x|` is stated as a conjecture in Section 7 of the
+paper and is supported by numerical experiments only.
 
 ## Status
 
@@ -39,7 +40,7 @@ correspondence between paper statements and Lean declarations.
 | C0 | At-the-money solution (Remark 2.3) | yes | formalized (`atm_solution`) | not yet reviewed |
 | C3 | Comparison principle (Lemma 2.4) | yes | formalized | not yet reviewed |
 | C4 | Elementary inequalities (Lemma 2.5) | yes | formalized | not yet reviewed |
-| C12 | Quartic bound for log S, monotonicity of β (Lemma 2.6) | yes | not formalized (paper only) | not yet reviewed |
+| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)` (Lemma 2.6) | yes | not formalized (paper only) | not yet reviewed |
 | C5 | Upper bound (Theorem 3.1) | yes | formalized (non-strict form) | not yet reviewed |
 | C6 | Lower bound by G (Theorem 3.2) | yes | formalized (without equality case) | not yet reviewed |
 | C7 | Quadratic lower bound (Theorem 3.3) | yes | formalized | not yet reviewed |

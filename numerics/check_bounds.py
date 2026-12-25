@@ -63,7 +63,7 @@ def beta_star(x, v):
 
 xs = ['0.001', '0.05', '0.2', '0.5', '1', '2', '3', '5', '8', '12', '20', '40']
 vs = ['0.01', '0.05', '0.2', '0.5', '1', '1.5', '2', '3', '5', '8', '12']
-viol = {'U': 0, 'G': 0, 'B1': 0, 'Bstar': 0, 'exp_lo': 0, 'exp_hi': 0, 'conj_lo': 0}
+viol = {'U': 0, 'G': 0, 'B1': 0, 'Bstar': 0, 'T36_lo': 0, 'T36_hi': 0}
 Rtab = {}
 for xs_ in xs:
     x = mp.mpf(xs_)
@@ -78,12 +78,10 @@ for xs_ in xs:
         viol['G'] += not (r >= G(v) / v)
         viol['B1'] += not (r >= B1)
         viol['Bstar'] += not (r >= Bs * (1 - mp.mpf(10) ** -30))
-        if v <= 1:
-            c = lnS(x) / x ** 2
-            e = r - 1 + c * v * v
-            viol['exp_lo'] += not (e >= -v ** 4 / 500)          # Theorem 3.6, lower
-            viol['exp_hi'] += not (e <= mp.mpf(3) / 2 * c * c * v ** 4)  # Theorem 3.6, upper
-            viol['conj_lo'] += not (e >= 0)                    # Conjecture 7.2 (not proved)
+        c = lnS(x) / x ** 2                                    # c_2(x) = beta(x)/2
+        e = r - 1 + c * v * v
+        viol['T36_lo'] += not (e >= 0)                          # Theorem 3.6, lower (all v)
+        viol['T36_hi'] += not (e <= mp.mpf(3) / 2 * c * c * v ** 4)  # Theorem 3.6, upper (all v)
 print('grid', len(xs), 'x', len(vs), 'violations:', viol)
 
 # monotonicity in v (Theorem 3.5) and in x (conjecture) on the grid
@@ -105,14 +103,33 @@ for xs_ in xs:
         worst = max(worst, e)
         lowest = min(lowest, e)
 print('(R-1+c v^2)/v^4 over v<=1 grid: max', mp.nstr(worst, 6), '(Thm 3.6: <= 1/384 = 0.0026)',
-      ' min', mp.nstr(lowest, 6), '(Thm 3.6: >= -1/500 = -0.002)')
+      ' min', mp.nstr(lowest, 6), '(Thm 3.6: >= 0)')
 
-# Lemma 2.5(iv): log S(x) >= x^2/24 - x^4/2880
-bad = 0
+# Theorem 3.6 lower bound on a denser set with 1 - c_2 v^2 > 0 (where it is not trivial)
+bad, low = 0, mp.mpf(1)
+for xs_ in ['0.001', '0.1', '0.5', '1', '2', '4', '7', '10', '15', '25']:
+    x = mp.mpf(xs_)
+    c = lnS(x) / x ** 2
+    vmax = 1 / mp.sqrt(c)
+    for j in range(1, 12):
+        v = vmax * j / 12
+        e = ratio(x, v) - 1 + c * v * v
+        bad += not (e >= 0)
+        low = min(low, e)
+print('Theorem 3.6 lower bound on 110 points with c_2 v^2 < 1: violations', bad,
+      ' min of R-(1-c_2 v^2):', mp.nstr(low, 6))
+
+# Lemma 2.6(iv): log S(x) >= x^2/24 - x^4/2880;  Lemma 2.6(vi): 1 + log S(x) >= sqrt(1 + x^2/12);
+# inequality (eq:langevin): coth y - 1/y >= y/3 - y^3/45
+bad4 = bad6 = badL = 0
 for i in range(1, 4001):
     x = mp.mpf(i) / 50
-    bad += not (lnS(x) >= x ** 2 / 24 - x ** 4 / 2880)
-print('Lemma (iv) violations on x in (0,80]:', bad)
+    bad4 += not (lnS(x) >= x ** 2 / 24 - x ** 4 / 2880)
+    bad6 += not (1 + lnS(x) >= mp.sqrt(1 + x * x / 12))
+    y = x / 2
+    badL += not (mp.coth(y) - 1 / y >= y / 3 - y ** 3 / 45)
+print('violations on x = i/50, i=1..4000: Lemma (iv)', bad4, ' Lemma (vi)', bad6,
+      ' Langevin bound (y = x/2)', badL)
 
 # second-order coefficient: (1 - R)/v^2 versus c_2(x) = lnS(x)/x^2 for small v
 for xs_ in ['0.3', '1', '4', '10']:

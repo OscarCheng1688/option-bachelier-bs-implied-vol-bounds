@@ -19,14 +19,15 @@ Lean for `ρ = R v` (equivalent since `v > 0`).
 | C0 | Remark 2.3 | At `x = 0`, `ρ = G(v)` solves (1) (satisfiability of the hypotheses) | `atm_solution` | formalized | Also an `example` applying `ratio_strictAnti` at `x = 0` (`Monotone.lean`). |
 | C3 | Lemma 2.4 | Comparison principle for super-/sub-solutions `θ` of `c φ(x/θ) θ' = φ(x/w) e^{-w²/8}` | `super_comparison`, `sub_comparison` | formalized | |
 | C4 | Lemma 2.5 | (i) `sinh y ≤ y e^{y²/6}` (`y ≥ 0`); (ii) `log S(x) ≤ x²/24`, `0 ≤ β(x) ≤ 1/12`; (iii) `(1+βw²)^{3/2} ≤ e^{w²/8}` for `0 ≤ β ≤ 1/12` | `sinh_le_mul_exp_sq`, `log_sfac_le`, `betaU_le` (and `betaU_nonneg`, `quad_three_halves_le`) | formalized | (iii) is `quad_three_halves_le` in `Elementary.lean`. |
-| C12 | Lemma 2.6 | (iv) `log S(x) ≥ x²/24 − x⁴/2880`; (v) `β` strictly decreasing in `\|x\|`, `0 < β(x) ≤ 1/\|x\|` | — | paper-only | |
+| C12 | Lemma 2.6 | (iv) `log S(x) ≥ x²/24 − x⁴/2880`; (v) `β` strictly decreasing in `\|x\|`, `0 < β(x) ≤ 1/\|x\|`; (vi) `1 + log S(x) ≥ √(1 + x²/12)`, equivalently `3c₂ + (3/2)x²c₂² ≥ 1/8` | — | paper-only | (vi) uses the bound `coth y − 1/y ≥ y/3 − y³/45` (`y > 0`), eq. (langevin), proved together with (iv). |
 | C5 | Theorem 3.1 | `ρ ≤ v/√(1+β(x)v²)`; hence `ρ ≤ v` | `upper_bound`, `le_self_of_sol` | formalized | Strictness (`ρ < v`, strict bound for `x ≠ 0`) is paper-only. |
 | C6 | Theorem 3.2 | `G(v) ≤ ρ`, equality iff `x = 0`; `G(w) ≤ w/√(1+w²/12)` | `lower_bound_G`, `Gfun_le` | formalized | The equality characterisation / strictness for `x ≠ 0` is paper-only. |
 | C7 | Theorem 3.3 | If `β' ≥ 0`, `log S ≤ β'x²/2`, `log S + v²/8 ≤ β'x²/2 + (3/2)log(1+β'v²)`, then `v/√(1+β'v²) ≤ ρ` | `lower_bound_quadratic` | formalized | |
 | C8 | Corollary 3.4 | `x ≠ 0`: `v/√(1+β₁v²) ≤ ρ`, `β₁ = 2(log S + v²/8)/x²` | `lower_bound_explicit` | formalized | |
 | C9 | Theorem 3.5 | `0 < v₁ < v₂` ⇒ `ρ₂/v₂ < ρ₁/v₁` | `ratio_strictAnti` | formalized | Stated for two solutions of (1). |
-| C10 | Theorem 3.6 | For all `x` and `0 < v ≤ 1`: `−v⁴/500 ≤ R − (1 − c₂(x)v²) ≤ (3/2)c₂(x)²v⁴ ≤ v⁴/384` | — | paper-only | Uses C5, C7, C12(iv). |
+| C10 | Theorem 3.6 | For all `x` and all `v > 0`: `0 ≤ R − (1 − c₂(x)v²) ≤ (3/2)c₂(x)²v⁴ ≤ v⁴/384` | — | paper-only | Upper half: C5 and an algebraic inequality. Lower half: C3 with the sub-solution `θ(w) = w(1 − c₂w²)` and C12(vi). (Changed in this version: the earlier statement had lower remainder `−v⁴/500` and required `v ≤ 1`.) |
 | C11 | Corollary 3.7 | `ρ < β(x)^{-1/2}`, `v ≥ ρ/√(1−β(x)ρ²)`, and `v ≤ G^{-1}(ρ)` if `ρ < √(2π)` | — | paper-only | Direct consequence of C5, C6. |
 
-Conjectures 7.1 (`R` increasing in `|x|`) and 7.2 (`R ≥ 1 − c₂(x)v²`) are **not** claimed; they
-are supported by numerical experiments only (paper, Section 6).
+Conjecture 7.1 (`R` increasing in `|x|`) is **not** claimed; it is supported by numerical
+experiments only (paper, Section 6). The inequality `R ≥ 1 − c₂(x)v²`, stated as a conjecture in
+an earlier version, is now the lower half of Theorem 3.6 (C10) with a proof in the paper.

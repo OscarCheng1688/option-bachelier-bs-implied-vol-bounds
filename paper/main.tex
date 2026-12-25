@@ -39,13 +39,13 @@ We prove that for all strikes and all volatility levels
 where $G(v)=\sqrt{2\pi}\,(2\Phi(v/2)-1)$ and
 $\beta(x)=2x^{-2}\ln\bigl(\sinh(x/2)/(x/2)\bigr)\in(0,1/12]$; the lower bound is an equality
 at the money. We give a second family of lower bounds that agrees with the upper bound to
-second order in $v$, prove that $v\mapsto R(x,v)$ is strictly decreasing, and deduce the
-strike-uniform expansion
+second order in $v$, prove that $v\mapsto R(x,v)$ is strictly decreasing, and show that the
+second-order Taylor polynomial is a lower bound:
 \[
-  -\frac{v^4}{500}\;\le\;R-\Bigl(1-\frac{\beta(x)}{2}v^2\Bigr)\;\le\;\frac{v^4}{384}
-  \qquad(x\in\R,\ 0<v\le 1),
+  0\;\le\;R-\Bigl(1-\frac{\beta(x)}{2}v^2\Bigr)\;\le\;\frac38\beta(x)^2v^4\;\le\;\frac{v^4}{384}
+  \qquad(x\in\R,\ v>0),
 \]
-an explicit version of the small-maturity expansion of Grunspan. The proofs use vega
+an explicit and strike-uniform version of the small-maturity expansion of Grunspan. The proofs use vega
 representations that turn the implied-volatility relation into a separable differential
 equation, and a comparison principle for its sub- and super-solutions. The comparison
 principle and the bounds for the implied-volatility equation (Theorems 3.1--3.5) are formalized
@@ -98,10 +98,12 @@ Let $\beta(x)=2\ln S(x)/x^2$ ($\beta(0)=1/12$) and $G(v)=\int_0^v e^{-w^2/8}\,dw
 \item Theorem~\ref{thm:lowerq} and Corollary~\ref{cor:explicit}: lower bounds of the form
   $R\ge(1+\beta'v^2)^{-1/2}$ which agree with the upper bound to second order in $v$.
 \item Theorem~\ref{thm:mono}: $v\mapsto R(x,v)$ is strictly decreasing.
-\item Theorem~\ref{thm:uniform}: the strike-uniform expansion
-  $-v^4/500\le R-1+\tfrac12\beta(x)v^2\le \tfrac{3}{8}\beta(x)^2v^4\le v^4/384$ for $0<v\le1$.
-  This makes the expansion of \cite[Cor.~2]{Gru11} explicit and uniform in the strike (with a
-  remainder $O(v^4)=O(T^2)$ instead of $O(T^2\ln T)$).
+\item Theorem~\ref{thm:uniform}: for all $x$ and all $v>0$,
+  $0\le R-\bigl(1-\tfrac12\beta(x)v^2\bigr)\le \tfrac{3}{8}\beta(x)^2v^4\le v^4/384$. Thus the
+  second-order Taylor polynomial of \cite[Cor.~2]{Gru11} is a lower bound for every strike and
+  every volatility level, and the expansion holds with an explicit remainder that is uniform in the
+  strike ($O(v^4)=O(T^2)$ for fixed $\sB$, instead of $O(T^2\ln T)$ for a fixed strike). The key
+  step is the scalar inequality $1+\ln S(x)\ge\sqrt{1+x^2/12}$ (Lemma~\ref{lem:elem2}(vi)).
 \item Corollary~\ref{cor:inverse}: bounds for $\sB$ in terms of $\sN$.
 \end{itemize}
 All results concern the Black and Bachelier pricing \emph{formulas}; no statement about market
@@ -266,6 +268,11 @@ The last identity is the definition of $\beta$ ($x\ne0$) resp.\ $S(0)=1$.
 $0\le\frac1{12}-\beta(x)\le\frac{x^2}{1440}$.
 \item[(v)] $\beta$ is even, continuous, strictly decreasing in $|x|$, and $0<\beta(x)\le1/|x|$
 for $x\ne0$. In particular $\beta(x)<1/12$ for $x\ne0$.
+\item[(vi)] $1+\ln S(x)\ge\sqrt{1+x^2/12}$ for all $x$. Equivalently, with
+$c_2(x)=\beta(x)/2=\ln S(x)/x^2$ ($c_2(0)=1/24$),
+\[
+  3c_2(x)+\tfrac32\,x^2c_2(x)^2\;\ge\;\tfrac18 .
+\]
 \end{enumerate}
 \end{lemma}
 
@@ -284,7 +291,10 @@ $r'(y)=9y\sinh y+y^2\cosh y$, where
 \]
 Since $p(0)=q(0)=r(0)=0$ and $r'>0$ on $(0,\infty)$, we get successively $r>0$, $q>0$, $p>0$ and
 $g'>0$ on $(0,\infty)$. As $g(y)\to0$ for $y\downarrow0$, $g>0$ on $(0,\infty)$, i.e.\
-$f(y)\ge y^2/6-y^4/180$; with $y=|x|/2$ this is (iv).
+$f(y)\ge y^2/6-y^4/180$; with $y=|x|/2$ this is (iv). We record the inequality $p\ge0$ in the form
+\begin{equation}\label{eq:langevin}
+  \coth y-\frac1y\;\ge\;\frac y3-\frac{y^3}{45}\qquad(y>0).
+\end{equation}
 
 (v) Evenness is clear. For $y>0$, $\beta(2y)=f(y)/(2y^2)$ and
 $\frac{d}{dy}\frac{f(y)}{y^2}=-\frac{u(y)}{y^3}$ with $u(y)=2f(y)-yf'(y)=2f(y)-y\coth y+1$.
@@ -299,6 +309,24 @@ $m>0$, $u'>0$, $u>0$ on $(0,\infty)$, and $f(y)/y^2$ is strictly decreasing. Con
 follows from (iv) and Lemma~\ref{lem:elem}(ii) ($\beta(x)\to1/12$). Finally
 $\sinh y\le ye^y$ (equivalent to $1-e^{-2y}\le2y$) gives $f(y)\le y$, i.e.\ $\ln S(x)\le|x|/2$,
 so $\beta(x)\le1/|x|$; and $\beta(x)>0$ for $x\ne0$ since $\sinh y>y$.
+
+(vi) For $x=0$ both forms are equalities ($3c_2(0)=1/8$). For $y>0$ let
+$F(y)=1+f(y)-\sqrt{1+y^2/3}$; then $F(y)\to0$ as $y\downarrow0$ and
+\[
+  F'(y)=\Bigl(\coth y-\frac1y\Bigr)-\frac{y/3}{\sqrt{1+y^2/3}} .
+\]
+If $0<y\le5/2$, put $s=y^2\le25/4$. By \eqref{eq:langevin}, $\coth y-1/y\ge\frac y3(1-\frac s{15})$
+with $1-\frac s{15}>0$, and
+\[
+  \Bigl(1-\frac s{15}\Bigr)^2\Bigl(1+\frac s3\Bigr)-1=\frac{s\,(s^2-27s+135)}{675}
+  =\frac{s}{675}\Bigl[\Bigl(\frac{25}4-s\Bigr)\Bigl(\frac{83}4-s\Bigr)+\frac{85}{16}\Bigr]\ge0,
+\]
+so $(1-\frac s{15})\sqrt{1+s/3}\ge1$ and $F'(y)\ge0$. If $y\ge5/2$, then
+$\coth y-1/y\ge1-2/5=3/5$, while $\frac{y/3}{\sqrt{1+y^2/3}}\le\frac35$ for every $y\ge0$ because
+$25y^2\le81+27y^2$; again $F'(y)\ge0$. Hence $F\ge0$ on $(0,\infty)$; with $y=|x|/2$
+($y^2/3=x^2/12$) this is the first form of (vi). For the second form put $\ell=\ln S(x)=c_2x^2\ge0$:
+$(1+\ell)^2\ge1+x^2/12$ means $2\ell+\ell^2\ge x^2/12$, i.e.\ (dividing by $x^2>0$)
+$2c_2+c_2^2x^2\ge1/12$, which is the stated inequality multiplied by $2/3$.
 \end{proof}
 
 \section{Main results}\label{sec:main}
@@ -339,11 +367,12 @@ $\rho\ge v/\sqrt{1+\beta_1v^2}$.
 For fixed $x$, $v\mapsto R(x,v)=\rho(x,v)/v$ is strictly decreasing on $(0,\infty)$.
 \end{theorem}
 
-\begin{theorem}[strike-uniform second-order expansion]\label{thm:uniform}
-For all $x\in\R$ and $0<v\le1$, with $c_2(x)=\beta(x)/2=\ln S(x)/x^2$ ($c_2(0)=1/24$),
+\begin{theorem}[second-order Taylor bounds, uniform in the strike]\label{thm:uniform}
+For all $x\in\R$ and $v>0$, with $c_2(x)=\beta(x)/2=\ln S(x)/x^2$ ($c_2(0)=1/24$),
 \[
-  -\frac{v^4}{500}\;\le\;R(x,v)-\bigl(1-c_2(x)v^2\bigr)\;\le\;\frac32c_2(x)^2v^4\;\le\;\frac{v^4}{384}.
+  1-c_2(x)\,v^2\;\le\;R(x,v)\;\le\;1-c_2(x)\,v^2+\frac32\,c_2(x)^2v^4 .
 \]
+In particular $0\le R(x,v)-\bigl(1-c_2(x)v^2\bigr)\le v^4/384$.
 \end{theorem}
 
 \begin{corollary}[inverse bounds]\label{cor:inverse}
@@ -355,10 +384,11 @@ then $v\le G^{-1}(\rho)$. In terms of volatilities, with $\nu=\sN\sqrt T/L$:
 \end{corollary}
 
 \begin{remark}[sharpness]\label{rem:sharp}
-(a) By Theorem~\ref{thm:uniform}, the upper bound of Theorem~\ref{thm:upper}, the lower bound
-of Corollary~\ref{cor:explicit} (for fixed $x\ne0$) and $R$ itself all have the expansion
-$1-c_2(x)v^2+O(v^4)$, so the bounds are sharp to second order; Theorem~\ref{thm:lowerG} is an
-identity at $x=0$. (b) As $v\to\infty$ with $x$ fixed, $\rho(x,v)$ converges to the finite
+(a) The upper bound of Theorem~\ref{thm:upper}, the lower bound of Corollary~\ref{cor:explicit}
+(for fixed $x\ne0$) and, by Theorem~\ref{thm:uniform}, $R$ itself all have the expansion
+$1-c_2(x)v^2+O(v^4)$, so these bounds are sharp to second order; Theorem~\ref{thm:lowerG} is an
+identity at $x=0$. The lower bound $1-c_2(x)v^2$ of Theorem~\ref{thm:uniform} is sharp to second
+order for every $x$, including $x=0$, where it reads $G(v)\ge v-v^3/24$. (b) As $v\to\infty$ with $x$ fixed, $\rho(x,v)$ converges to the finite
 solution $\rho_\infty$ of $S(x)A(x,\rho_\infty)=B(x,\infty)=e^{-|x|/2}$, so $R\sim\rho_\infty/v$;
 both bounds are also of order $1/v$, but not sharp. (c) By Lemma~\ref{lem:elem2}(v) the upper
 bound $(1+\beta(x)v^2)^{-1/2}$ is strictly increasing in $|x|$, from $(1+v^2/12)^{-1/2}$ at
@@ -434,34 +464,39 @@ monotonicity of $A(x,\cdot)$, $\rho_2<rv_2$, i.e.\ $\rho_2/v_2<\rho_1/v_1$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:uniform}]
-Write $\beta=\beta(x)=2c_2(x)$ and $h=\frac1{12}-\beta\in[0,\frac{x^2}{1440}]$
-(Lemma~\ref{lem:elem2}(iv)).
+Write $\kappa=c_2(x)\in(0,\frac1{24}]$ and $\beta=\beta(x)=2\kappa$.
 
 \emph{Upper bound.} For $u\ge0$ and $s=\sqrt{1+u}\ge1$,
 \[
   1-\frac u2+\frac{3u^2}8-\frac1{\sqrt{1+u}}=\frac{(s-1)^3(3s^2+9s+8)}{8s}\ge0,
 \]
 as one checks by expanding with $u=s^2-1$. With $u=\beta v^2$, Theorem~\ref{thm:upper} gives
-$R\le(1+\beta v^2)^{-1/2}\le1-c_2v^2+\frac38\beta^2v^4=1-c_2v^2+\frac32c_2^2v^4$, and
-$c_2\le1/24$ gives $\frac32c_2^2\le\frac1{384}$.
+$R\le(1+\beta v^2)^{-1/2}\le1-\kappa v^2+\frac38\beta^2v^4=1-\kappa v^2+\frac32\kappa^2v^4$, and
+$\kappa\le1/24$ gives $\frac32\kappa^2\le\frac1{384}$.
 
-\emph{Lower bound.} Let $\delta=v^2/250$ and $\beta'=\beta+\delta$. We verify (H1), (H2) of
-Theorem~\ref{thm:lowerq}. (H1): $\ln S(x)=\beta x^2/2\le\beta'x^2/2$. (H2): since
-$\ln S(x)=\beta x^2/2$, (H2) is equivalent to
-\begin{equation}\label{eq:H2red}
-  \frac{v^2}8\le\frac{\delta x^2}2+\frac32\ln(1+\beta'v^2).
+\emph{Lower bound.} If $\kappa v^2\ge1$ there is nothing to prove, since $R>0$. Let $\kappa v^2<1$
+and $\theta(w)=w(1-\kappa w^2)$ on $[0,v]$; then $\theta(0)=0$, $\theta>0$ on $(0,v]$ and
+$\theta'(w)=1-3\kappa w^2$. We verify the sub-solution inequality of Lemma~\ref{lem:comp}(b) with
+$c=S(x)$. At points $w$ with $\theta'(w)\le0$ it holds trivially. Let $w\in(0,v)$ with
+$\theta'(w)>0$, and put $t=w^2$, $u=\kappa t\in(0,\frac13)$, $m=1-u\in(\frac23,1)$. Since
+$\theta(w)=wm$,
+\[
+  \varphi\Bigl(\frac x{\theta(w)}\Bigr)=\varphi\Bigl(\frac xw\Bigr)\exp\Bigl(-\frac{x^2(1-m^2)}{2tm^2}\Bigr),
+  \qquad 1-m^2=u(2-u)=\kappa t(2-u),
+\]
+and, using $S(x)=e^{\kappa x^2}$ and $\theta'(w)\le e^{\theta'(w)-1}=e^{-3\kappa t}$,
+\[
+  S(x)\,\varphi\Bigl(\frac x{\theta(w)}\Bigr)\theta'(w)\le\varphi\Bigl(\frac xw\Bigr)
+  \exp\Bigl(\kappa x^2-3\kappa t-\frac{\kappa x^2(2-u)}{2m^2}\Bigr).
+\]
+It therefore suffices to show $\kappa x^2+t(\frac18-3\kappa)\le\kappa x^2(2-u)/(2m^2)$, i.e.
+\begin{equation}\label{eq:taylor}
+  2m^2\Bigl[\kappa x^2+t\Bigl(\frac18-3\kappa\Bigr)\Bigr]\le\kappa x^2(2-u).
 \end{equation}
-Using $\ln(1+t)\ge t-t^2/2$ for $t\ge0$ and $\beta'^2v^2\le(\frac1{12}+\frac1{250})^2v^2\le\frac{v^2}{125}=2\delta$
-(here $v\le1$ and $(\frac1{12}+\frac1{250})^2=0.00762\ldots\le0.008$),
-\[
-  \frac32\ln(1+\beta'v^2)\ge\frac32\beta'v^2-\frac34\beta'^2v^4\ge\frac32(\beta+\delta)v^2-\frac32\delta v^2=\frac32\beta v^2 .
-\]
-On the other hand $\frac{v^2}8=\frac32\cdot\frac1{12}v^2=\frac32\beta v^2+\frac32hv^2$ and
-$\frac32hv^2\le\frac{x^2v^2}{960}\le\frac{x^2v^2}{500}=\frac{\delta x^2}2$. Together these give
-\eqref{eq:H2red}. Theorem~\ref{thm:lowerq} and $(1+t)^{-1/2}\ge1-t/2$ yield
-\[
-  R\ge(1+\beta'v^2)^{-1/2}\ge1-\frac{\beta v^2}2-\frac{\delta v^2}2=1-c_2v^2-\frac{v^4}{500}.\qedhere
-\]
+By Lemma~\ref{lem:elem2}(vi), $\frac18-3\kappa\le\frac32x^2\kappa^2$, so the left side of
+\eqref{eq:taylor} is at most $2m^2\kappa x^2(1+\frac32u)$, and
+$2(1-u)^2(1+\frac32u)=2-u-4u^2+3u^3\le2-u$ because $u<\frac43$. This proves \eqref{eq:taylor}.
+Lemma~\ref{lem:comp}(b) gives $\rho\ge\theta(v)=v(1-\kappa v^2)$, i.e.\ $R\ge1-\kappa v^2$.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:inverse}]
@@ -493,7 +528,7 @@ Lemma~\ref{lem:ivp}(b),(c) & --- & paper only\\
 Remark~\ref{rem:atm} & \texttt{atm\_solution} & formalized\\
 Lemma~\ref{lem:comp} & \texttt{super\_comparison}, \texttt{sub\_comparison} & formalized\\
 Lemma~\ref{lem:elem} & \texttt{sinh\_le\_mul\_exp\_sq}, \texttt{log\_sfac\_le}, \texttt{betaU\_le} & formalized\\
-Lemma~\ref{lem:elem2} & --- & paper only\\
+Lemma~\ref{lem:elem2} (iv)--(vi) & --- & paper only\\
 Theorem~\ref{thm:upper} & \texttt{upper\_bound}, \texttt{le\_self\_of\_sol} & formalized (non-strict)\\
 Theorem~\ref{thm:lowerG} & \texttt{lower\_bound\_G}, \texttt{Gfun\_le} & formalized (without the equality case)\\
 Theorem~\ref{thm:lowerq} & \texttt{lower\_bound\_quadratic} & formalized\\
@@ -530,14 +565,17 @@ v&\in\{0.01,\,0.05,\,0.2,\,0.5,\,1,\,1.5,\,2,\,3,\,5,\,8,\,12\}.
 These computations are checks, not proofs.
 On all $132$ grid points we found no violation of Theorems~\ref{thm:upper}, \ref{thm:lowerG},
 Corollary~\ref{cor:explicit}, and of Theorem~\ref{thm:lowerq} with the smallest admissible
-$\beta'$ (computed by bisection); on the $60$ points with $v\le1$ no violation of
-Theorem~\ref{thm:uniform}. Along each row and column of the grid, $R$ was strictly decreasing in
+$\beta'$ (computed by bisection), and of Theorem~\ref{thm:uniform}.
+Along each row and column of the grid, $R$ was strictly decreasing in
 $v$ (Theorem~\ref{thm:mono}) and strictly increasing in $x$ (Conjecture~\ref{conj:x}). On a finer
 $v$-grid ($v\in\{0.05,0.1,0.25,0.5,0.75,1\}$) the quantity $(R-1+c_2(x)v^2)/v^4$ ranged in
-$[9.6\cdot10^{-5},\,1.5624\cdot10^{-3}]$, compared with the proven range $[-1/500,1/384]$; its
-minimum is positive (consistent with Conjecture~\ref{conj:lower}) and its maximum is close to $1/640$, the
-coefficient of $v^4$ in $G(v)/v=1-v^2/24+v^4/640-\dots$ (the case $x=0$). Finally the
-inequality of Lemma~\ref{lem:elem2}(iv) was checked at $x=i/50$, $i=1,\dots,4000$ (no violation).
+$[9.6\cdot10^{-5},\,1.5624\cdot10^{-3}]$, compared with the proven range $[0,1/384]$; its
+maximum is close to $1/640$, the
+coefficient of $v^4$ in $G(v)/v=1-v^2/24+v^4/640-\dots$ (the case $x=0$). The lower bound of
+Theorem~\ref{thm:uniform} was also checked where it is not trivial, at the $110$ points
+$v=\frac j{12}c_2(x)^{-1/2}$, $j=1,\dots,11$, for ten values $x\in[0.001,25]$; the smallest value of
+$R-(1-c_2(x)v^2)$ was $4.3\cdot10^{-5}$. Finally the inequalities of Lemma~\ref{lem:elem2}(iv),(vi)
+and \eqref{eq:langevin} (with $y=x/2$) were checked at $x=i/50$, $i=1,\dots,4000$ (no violation).
 The second-order coefficient was also checked directly: for $x\in\{0.3,1,4,10\}$ and
 $v\in\{10^{-2},10^{-3}\}$, the difference $c_2(x)-(1-R)/v^2$ was positive and below
 $1.6\cdot10^{-7}$ for $v=10^{-2}$ and below $1.6\cdot10^{-9}$ for $v=10^{-3}$, consistent with
@@ -552,14 +590,8 @@ For fixed $v>0$, $x\mapsto R(x,v)$ is strictly increasing on $[0,\infty)$.
 This is consistent with Theorem~\ref{thm:lowerG} (the minimum $G(v)/v$ is attained at $x=0$),
 with Remark~\ref{rem:sharp}(c), and with the numerical experiments, but we have no proof.
 
-\begin{conjecture}\label{conj:lower}
-$R(x,v)\ge1-c_2(x)v^2$ for all $x\in\R$ and $v>0$.
-\end{conjecture}
-
-At $x=0$ this holds since $G(v)\ge v-v^3/24$; for $v>\sqrt{24}$ it is trivial. It would sharpen
-the lower half of Theorem~\ref{thm:uniform}. Further limitations: the constants $1/500$ and
-$1/384$ in Theorem~\ref{thm:uniform} are not optimal (numerically the largest value of
-$(R-1+c_2v^2)/v^4$ on our grid is close to $1/640$, the coefficient of $v^4$ in $G(v)/v$); the
+Further limitations: the constant $1/384$ in Theorem~\ref{thm:uniform} is not optimal (numerically
+the largest value of $(R-1+c_2v^2)/v^4$ on our grid is close to $1/640$, the coefficient of $v^4$ in $G(v)/v$); the
 bounds are not sharp as $v\to\infty$; and the results concern the two pricing formulas only
 (zero rate or forward prices, no dividends beyond their effect on the forward).
 
