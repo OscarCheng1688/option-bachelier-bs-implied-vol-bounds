@@ -37,3 +37,8 @@ C14 ImpliedVolBounds.Gfun_ge_septic
 C14 ImpliedVolBounds.sharp_atm_lower
 C14 ImpliedVolBounds.sharp_constant_optimal
 C14 ImpliedVolBounds.sharp_constant_sSup
+C2  ImpliedVolBounds.hasDerivAt_rhoSol
+C2  ImpliedVolBounds.continuousOn_rhoSol
+C12 ImpliedVolBounds.betaU_anti
+C13 ImpliedVolBounds.rho_mono_abs
+C13 ImpliedVolBounds.rho_eq_of_abs_eq
