@@ -51,9 +51,8 @@ strike-uniform constant $1/384$ can be lowered to $1/640$, and $1/640$ is optima
 representations that turn the implied-volatility relation into a separable differential
 equation, and a comparison principle for its sub- and super-solutions. The comparison
 principle, existence, uniqueness and regularity of solutions of the implied-volatility equation,
-Theorems 3.1--3.6 (without the strictness statement of Theorem 3.1), the monotonicity in the strike
-(Theorem 3.8) and Theorem 3.9 (including the optimality of $1/640$) are formalized in Lean~4 with
-Mathlib.
+Theorems 3.1--3.6, Corollary 3.7, the monotonicity in the strike (Theorem 3.8) and Theorem 3.9
+(including the optimality of $1/640$) are formalized in Lean~4 with Mathlib.
 \end{abstract}
 
 \maketitle
@@ -125,10 +124,10 @@ data is made. The method (Section~\ref{sec:prelim}) is elementary: differentiati
 formulas in the volatility turns the identity of prices into the separable equation
 $S(x)\,\varphi(x/\rho)\,\rho'=\varphi(x/v)\,e^{-v^2/8}$ for the normalised Bachelier volatility
 $\rho=\sN\sqrt T/L$ as a function of $v$, and explicit sub- and super-solutions of this
-equation give the bounds. The comparison principle, Lemma~\ref{lem:ivp}(b),(d),
-Theorems~\ref{thm:upper}--\ref{thm:uniform}, Theorem~\ref{thm:strike} and Theorem~\ref{thm:sharp4}
-(in the integral form of Lemma~\ref{lem:ivp}) are formalized in Lean~4 \cite{mathlib}; see
-Section~\ref{sec:formal}.
+equation give the bounds. All lemmas, theorems and corollaries of Sections~\ref{sec:prelim}
+and~\ref{sec:main} except Lemma~\ref{lem:tv} and Lemma~\ref{lem:ivp}(c), which concern the explicit
+pricing formulas, are formalized in Lean~4 \cite{mathlib}, in the integral form of
+Lemma~\ref{lem:ivp}; see Section~\ref{sec:formal}.
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -733,23 +732,23 @@ dependency, pinned version) formalizes the analytic core. It starts from the int
 Paper & Lean declaration & Extent\\
 \midrule
 Lemma~\ref{lem:tv} & --- & paper only\\
-Lemma~\ref{lem:ivp}(a) & \texttt{bachTV\_strictMonoOn}, \texttt{blackTV\_strictMonoOn} & strict monotonicity\\
+Lemma~\ref{lem:ivp}(a) & \texttt{bachTV\_strictMonoOn}, \texttt{blackTV\_strictMonoOn}, \texttt{continuous\_bachTV}, \texttt{continuous\_blackTV}, \texttt{bachTV\_ge} & formalized\\
 Lemma~\ref{lem:ivp}(b) & \texttt{exists\_solution}, \texttt{solution\_unique}, \texttt{existsUnique\_solution} & formalized\\
 Lemma~\ref{lem:ivp}(c) & --- & paper only\\
 Lemma~\ref{lem:ivp}(d) & \texttt{continuousOn\_rhoSol}, \texttt{hasDerivAt\_rhoSol} & formalized\\
 Remark~\ref{rem:atm} & \texttt{atm\_solution}, \texttt{atm\_eq\_Gfun} & formalized\\
 Lemma~\ref{lem:comp} & \texttt{super\_comparison}, \texttt{sub\_comparison}, \texttt{super\_comparison\_strict} & formalized\\
 Lemma~\ref{lem:elem} & \texttt{sinh\_le\_mul\_exp\_sq}, \texttt{log\_sfac\_le}, \texttt{betaU\_le} & formalized\\
-Lemma~\ref{lem:elem2} (iv) & --- & paper only\\
-Lemma~\ref{lem:elem2} (v) & \texttt{betaU\_anti}, \texttt{betaU\_strictAnti}, \texttt{log\_sfac\_le\_abs} & monotonicity and $\ln S(x)\le|x|/2$\\
+Lemma~\ref{lem:elem2} (iv) & \texttt{log\_sfac\_ge\_quartic} & formalized\\
+Lemma~\ref{lem:elem2} (v) & \texttt{betaU\_anti}, \texttt{betaU\_strictAnti}, \texttt{betaU\_pos}, \texttt{betaU\_continuous}, \texttt{log\_sfac\_le\_abs} & formalized\\
 Lemma~\ref{lem:elem2} (vi), \eqref{eq:langevin} & \texttt{one\_add\_log\_sfac\_ge}, \texttt{star\_ineq}, \texttt{langevin\_lower} & formalized\\
-Theorem~\ref{thm:upper} & \texttt{upper\_bound}, \texttt{le\_self\_of\_sol} & formalized (non-strict)\\
+Theorem~\ref{thm:upper} & \texttt{upper\_bound}, \texttt{le\_self\_of\_sol}, \texttt{lt\_self\_of\_sol}, \texttt{upper\_bound\_strict} & formalized\\
 Theorem~\ref{thm:lowerG} & \texttt{lower\_bound\_G}, \texttt{Gfun\_le}, \texttt{Gfun\_lt\_of\_ne} & formalized\\
 Theorem~\ref{thm:lowerq} & \texttt{lower\_bound\_quadratic} & formalized\\
 Corollary~\ref{cor:explicit} & \texttt{lower\_bound\_explicit} & formalized\\
 Theorem~\ref{thm:mono} & \texttt{ratio\_strictAnti} & formalized\\
 Theorem~\ref{thm:uniform} & \texttt{upper\_bound\_taylor}, \texttt{lower\_bound\_taylor}, \texttt{taylor\_bounds}, \texttt{taylor\_remainder} & formalized\\
-Corollary~\ref{cor:inverse} & --- & paper only\\
+Corollary~\ref{cor:inverse} & \texttt{inverse\_bounds}, \texttt{le\_of\_Gfun\_eq} & formalized\\
 Theorem~\ref{thm:strike} & \texttt{rho\_mono\_abs}, \texttt{rho\_strictMono\_abs}, \texttt{rho\_eq\_of\_abs\_eq}, \texttt{ratio\_tendsto\_one} & formalized\\
 Lemma~\ref{lem:elem2} (vii), \eqref{eq:pade} & \texttt{sq\_one\_add\_log\_sfac\_le}, \texttt{pade\_upper} & formalized\\
 Theorem~\ref{thm:sharp4} & \texttt{upper\_bound\_sharp}, \texttt{sharp\_remainder}, \texttt{sharp\_remainder\_640}, \texttt{Gfun\_ge\_septic}, \texttt{sharp\_atm\_lower}, \texttt{sharp\_constant\_optimal}, \texttt{sharp\_constant\_sSup} & formalized\\
@@ -772,37 +771,46 @@ optimality part as
 $\sup\{(\rho-v(1-c_2(x)v^2))/v^5:\ x\in\R,\ v>0,\ \rho\ge0\text{ solves \eqref{eq:ivp}}\}=1/640$
 (\texttt{sharp\_constant\_sSup}, with \texttt{sSup} of a set of reals), which is the supremum in
 Theorem~\ref{thm:sharp4} because $R=\rho/v$.
-(3) The strict inequality of Theorem~\ref{thm:upper} for $x\ne0$ (Remark~\ref{rem:sharp}(d)) is
-not formalized. The equality case of Theorem~\ref{thm:lowerG} is formalized as
-\texttt{atm\_eq\_Gfun} ($x=0$) and \texttt{Gfun\_lt\_of\_ne} ($G(v)<\rho$ for $x\ne0$). In
-Lemma~\ref{lem:elem2}(v) the strict monotonicity of $\beta$ in $|x|$ (which includes evenness and
-$\beta(x)<1/12$ for $x\ne0$) and $\ln S(x)\le|x|/2$ (equivalently $\beta(x)\le1/|x|$) are formalized;
-the continuity of $\beta$ and $\beta(x)>0$ are not.
-(5) Theorem~\ref{thm:strike} is stated in Lean for solutions $\rho_1,\rho_2\ge0$ of
+(3) The strict inequalities of Remark~\ref{rem:sharp}(d) are \texttt{upper\_bound\_strict} and
+\texttt{Gfun\_lt\_of\_ne}; the equality case $x=0$ of Theorem~\ref{thm:lowerG} is
+\texttt{atm\_eq\_Gfun}, and $\rho<v$ in Theorem~\ref{thm:upper} is \texttt{lt\_self\_of\_sol}. In
+Lemma~\ref{lem:elem2}(v), evenness and strict monotonicity of $\beta$ in $|x|$ are stated together
+as \texttt{betaU\_anti} ($|x_1|\le|x_2|\Rightarrow\beta(x_2)\le\beta(x_1)$) and
+\texttt{betaU\_strictAnti}, and $\beta(x)\le1/|x|$ in the equivalent form $\ln S(x)\le|x|/2$. In
+Lemma~\ref{lem:ivp}(a), $A(x,\rho)\to\infty$ is formalized in the form
+$A(x,\rho)\ge(\rho-1)\varphi(x)$ for $\rho\ge1$. In Corollary~\ref{cor:inverse},
+$\rho<\beta(x)^{-1/2}$ is stated as $\beta(x)\rho^2<1$ and $v\le G^{-1}(\rho)$ as: $G(w)=\rho$
+implies $v\le w$. Remark~\ref{rem:sharp}(a)--(c) is not formalized.
+(4) Theorem~\ref{thm:strike} is stated in Lean for solutions $\rho_1,\rho_2\ge0$ of
 \eqref{eq:ivp} at $(x_1,v)$ and $(x_2,v)$: $|x_1|\le|x_2|$ gives $\rho_1\le\rho_2$
 (\texttt{rho\_mono\_abs}), $|x_1|<|x_2|$ gives $\rho_1<\rho_2$ (\texttt{rho\_strictMono\_abs}), and
 $|x_1|=|x_2|$ gives $\rho_1=\rho_2$ (evenness); $R(0,v)=G(v)/v$ is \texttt{atm\_eq\_Gfun}, and the
 limit $R\to1$ is stated as: for every $\varepsilon>0$ there is $X$ with
 $1-\varepsilon\le\rho/v\le1$ for all solutions with $|x|\ge X$ (\texttt{ratio\_tendsto\_one}). The
 infimum and supremum statements of Theorem~\ref{thm:strike} follow directly and are not stated
-separately. The solution curve of Lemma~\ref{lem:ivp}(d) is defined in Lean as
+separately. The Lean proof of strictness differs from the proof in Section~\ref{sec:proofs}: for
+$x_1\ne0$ it uses the strict monotonicity of $\beta$ (so that $E(w)>0$ on $(0,v)$ in the notation of
+that proof) and a strict form of Lemma~\ref{lem:comp}(a) (\texttt{super\_comparison\_strict}), and
+the case $x_1=0$ is reduced to it by comparing with $x_2/2$. The solution curve of Lemma~\ref{lem:ivp}(d) is defined in Lean as
 $w\mapsto\texttt{Finv}\,x\,(B(x,w))$, where \texttt{Finv x} is the inverse of
 $\rho\mapsto S(x)A(x,\rho)$ on $(0,\infty)$; its continuity uses the fact that a monotone map whose
 image is a neighbourhood is continuous, and its derivative uses Mathlib's rule for the derivative
 of a local inverse. In the proof of Lemma~\ref{lem:elem2}(v) the Lean version uses
 $u(\varepsilon)\ge-\varepsilon^2/3$ (from \eqref{eq:pade}) instead of the limit $u(0+)=0$, and the
 double-angle formulas to identify $u'(y)\,y\sinh^2y$ with $m(2y)$.
-(4) No external result enters as a hypothesis: the mean value theorem, the fundamental theorem of
+(5) No external result enters as a hypothesis: the mean value theorem, the fundamental theorem of
 calculus, the derivatives of the elementary functions and the power series of $\sinh$ and $\exp$
 are taken from Mathlib. In the proof of Lemma~\ref{lem:elem2}(vi) the Lean version uses the bound
 $F(\varepsilon)\ge-\varepsilon^2/6$ ($\varepsilon>0$) instead of the limit $F(0+)=0$, and similarly
 $F_2(\varepsilon)\ge-\varepsilon^2/6$ instead of $F_2(0+)=0$ in the proof of
-Lemma~\ref{lem:elem2}(vii). The existence part of Lemma~\ref{lem:ivp}(b) is proved in Lean with
+Lemma~\ref{lem:elem2}(vii), and $g(\varepsilon)\ge-\varepsilon^2/6$ instead of $g(0+)=0$ in the
+proof of Lemma~\ref{lem:elem2}(iv). The existence part of Lemma~\ref{lem:ivp}(b) is proved in Lean with
 the intermediate value theorem and $A(x,\rho)\ge(\rho-1)\varphi(x)$ ($\rho\ge1$), as in the paper.
 By \texttt{existsUnique\_solution} the hypotheses of all Lean theorems are satisfiable for every
 $x$ and $v>0$; in addition, \texttt{example}s apply \texttt{ratio\_strictAnti},
-\texttt{lower\_bound\_taylor} and \texttt{upper\_bound\_sharp} at $x=0$ and
-\texttt{upper\_bound\_sharp} at $x=1$, $v=1$.
+\texttt{lower\_bound\_taylor} and \texttt{upper\_bound\_sharp} at $x=0$,
+\texttt{upper\_bound\_sharp} at $x=1$, $v=1$, and \texttt{rho\_mono\_abs} with $x_1=0$, $x_2=1$,
+$v=1$.
 
 \section{Numerical experiments}\label{sec:num}
 
@@ -843,9 +851,8 @@ an error of order $v^2$ (last block of the script).
 have not determined the $x$-dependent coefficient of $v^4$ in the expansion of $R(x,v)$ as
 $v\to0$, nor optimal strike-uniform bounds at higher orders.
 (2) The bounds are not sharp as $v\to\infty$ (Remark~\ref{rem:sharp}(b)).
-(3) Lemma~\ref{lem:tv}, Lemma~\ref{lem:ivp}(c), Lemma~\ref{lem:elem2}(iv), parts of
-Lemma~\ref{lem:elem2}(v) (continuity and positivity of $\beta$), the strict form of
-Theorem~\ref{thm:upper} and Corollary~\ref{cor:inverse} are not formalized.
+(3) Lemma~\ref{lem:tv} and Lemma~\ref{lem:ivp}(c), which relate the integrals $A$ and $B$ to the
+Black and Bachelier pricing formulas, and Remark~\ref{rem:sharp}(a)--(c) are not formalized.
 (4) The results concern the two pricing formulas only (zero rate or forward prices, no dividends
 beyond their effect on the forward).
 

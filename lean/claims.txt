@@ -55,3 +55,6 @@ C11 ImpliedVolBounds.inverse_bounds
 C11 ImpliedVolBounds.le_of_Gfun_eq
 C5  ImpliedVolBounds.upper_bound_strict
 C12 ImpliedVolBounds.betaU_continuous
+C2  ImpliedVolBounds.continuous_bachTV
+C2  ImpliedVolBounds.continuous_blackTV
+C2  ImpliedVolBounds.bachTV_ge
