@@ -30,24 +30,24 @@ data is used.
 ## Status
 
 Lean: the last passing cloud build with the current Lean code is
-[run 51736031782](https://github.com/OscarCheng1688/option-bachelier-bs-implied-vol-bounds/actions/runs/51736031782)
+[run 51742079514](https://github.com/OscarCheng1688/option-bachelier-bs-implied-vol-bounds/actions/runs/51742079514)
 (build pass, no forbidden constructs, standard axioms only); see `CLAIMS.md` for the exact
 correspondence between paper statements and Lean declarations.
 
 | ID | Statement | Complete proof in paper | Lean | Review |
 |----|-----------|-------------------------|------|--------|
 | C1 | Time-value representations (Lemma 2.1) | yes | not formalized (paper only) | not yet reviewed |
-| C2 | Implied-vol equation, existence/uniqueness (Lemma 2.2) | yes | partial (strict monotonicity only) | not yet reviewed |
+| C2 | Implied-vol equation: existence, uniqueness, regularity in v (Lemma 2.2) | yes | partial (strict monotonicity only) | not yet reviewed |
 | C0 | At-the-money solution (Remark 2.3) | yes | formalized (`atm_solution`) | not yet reviewed |
 | C3 | Comparison principle (Lemma 2.4) | yes | formalized | not yet reviewed |
 | C4 | Elementary inequalities (Lemma 2.5) | yes | formalized | not yet reviewed |
-| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)` (Lemma 2.6) | yes | not formalized (paper only) | not yet reviewed |
+| C12 | Quartic bound for log S, monotonicity of β, `1 + log S ≥ √(1+x²/12)` (Lemma 2.6) | yes | partial ((vi) and the Langevin bound formalized) | not yet reviewed |
 | C5 | Upper bound (Theorem 3.1) | yes | formalized (non-strict form) | not yet reviewed |
 | C6 | Lower bound by G (Theorem 3.2) | yes | formalized (without equality case) | not yet reviewed |
 | C7 | Quadratic lower bound (Theorem 3.3) | yes | formalized | not yet reviewed |
 | C8 | Explicit lower bound (Corollary 3.4) | yes | formalized | not yet reviewed |
 | C9 | Monotonicity in v (Theorem 3.5) | yes | formalized | not yet reviewed |
-| C10 | Uniform second-order expansion (Theorem 3.6) | yes | not formalized (paper only) | not yet reviewed |
+| C10 | Uniform second-order expansion (Theorem 3.6) | yes | formalized | not yet reviewed |
 | C11 | Inverse bounds (Corollary 3.7) | yes | not formalized (paper only) | not yet reviewed |
 | C13 | Monotonicity in the strike (Theorem 3.8) | yes | not formalized (paper only) | not yet reviewed |
 
@@ -59,7 +59,7 @@ the paper only.
 
 * `paper/` — `main.tex`, `refs.bib`, `main.pdf`.
 * `lean/` — Lean 4 project (`ImpliedVolBounds/Basic.lean`, `Elementary.lean`,
-  `Comparison.lean`, `Bounds.lean`, `Monotone.lean`), `claims.txt`.
+  `Comparison.lean`, `Bounds.lean`, `Monotone.lean`, `Langevin.lean`, `Taylor.lean`), `claims.txt`.
 * `numerics/check_bounds.py` — multiple-precision sanity checks (not proofs), synthetic
   parameters.
 

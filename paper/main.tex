@@ -49,7 +49,7 @@ show that the second-order Taylor polynomial is a lower bound:
 an explicit and strike-uniform version of the small-maturity expansion of Grunspan. The proofs use vega
 representations that turn the implied-volatility relation into a separable differential
 equation, and a comparison principle for its sub- and super-solutions. The comparison
-principle and the bounds for the implied-volatility equation (Theorems 3.1--3.5) are formalized
+principle and the bounds for the implied-volatility equation (Theorems 3.1--3.6) are formalized
 in Lean~4 with Mathlib.
 \end{abstract}
 
@@ -117,7 +117,7 @@ data is made. The method (Section~\ref{sec:prelim}) is elementary: differentiati
 formulas in the volatility turns the identity of prices into the separable equation
 $S(x)\,\varphi(x/\rho)\,\rho'=\varphi(x/v)\,e^{-v^2/8}$ for the normalised Bachelier volatility
 $\rho=\sN\sqrt T/L$ as a function of $v$, and explicit sub- and super-solutions of this
-equation give the bounds. The comparison principle and Theorems~\ref{thm:upper}--\ref{thm:mono}
+equation give the bounds. The comparison principle and Theorems~\ref{thm:upper}--\ref{thm:uniform}
 (in the integral form of Lemma~\ref{lem:ivp}) are formalized in Lean~4 \cite{mathlib}; see
 Section~\ref{sec:formal}.
 
@@ -574,13 +574,15 @@ Lemma~\ref{lem:ivp}(b)--(d) & --- & paper only\\
 Remark~\ref{rem:atm} & \texttt{atm\_solution} & formalized\\
 Lemma~\ref{lem:comp} & \texttt{super\_comparison}, \texttt{sub\_comparison} & formalized\\
 Lemma~\ref{lem:elem} & \texttt{sinh\_le\_mul\_exp\_sq}, \texttt{log\_sfac\_le}, \texttt{betaU\_le} & formalized\\
-Lemma~\ref{lem:elem2} (iv)--(vi) & --- & paper only\\
+Lemma~\ref{lem:elem2} (iv),(v) & --- & paper only\\
+Lemma~\ref{lem:elem2} (vi), \eqref{eq:langevin} & \texttt{one\_add\_log\_sfac\_ge}, \texttt{star\_ineq}, \texttt{langevin\_lower} & formalized\\
 Theorem~\ref{thm:upper} & \texttt{upper\_bound}, \texttt{le\_self\_of\_sol} & formalized (non-strict)\\
 Theorem~\ref{thm:lowerG} & \texttt{lower\_bound\_G}, \texttt{Gfun\_le} & formalized (without the equality case)\\
 Theorem~\ref{thm:lowerq} & \texttt{lower\_bound\_quadratic} & formalized\\
 Corollary~\ref{cor:explicit} & \texttt{lower\_bound\_explicit} & formalized\\
 Theorem~\ref{thm:mono} & \texttt{ratio\_strictAnti} & formalized\\
-Theorem~\ref{thm:uniform}, Cor.~\ref{cor:inverse} & --- & paper only\\
+Theorem~\ref{thm:uniform} & \texttt{upper\_bound\_taylor}, \texttt{lower\_bound\_taylor}, \texttt{taylor\_bounds}, \texttt{taylor\_remainder} & formalized\\
+Corollary~\ref{cor:inverse} & --- & paper only\\
 Theorem~\ref{thm:strike} & --- & paper only\\
 \bottomrule
 \end{tabular}
@@ -592,13 +594,18 @@ identification of such $\rho$ with $\sN\sqrt T/L$ (Lemmas~\ref{lem:tv}, \ref{lem
 proved in the paper only. Theorem~\ref{thm:mono} is stated in Lean for two solutions
 $\rho_1,\rho_2$ of \eqref{eq:ivp} at $v_1<v_2$.
 (2) Bounds on $R$ are stated for $\rho=Rv$, e.g.\ \texttt{upper\_bound} proves
-$\rho\le v/\sqrt{1+\beta(x)v^2}$; this is equivalent since $v>0$.
+$\rho\le v/\sqrt{1+\beta(x)v^2}$, and Theorem~\ref{thm:uniform} is stated as
+$v(1-c_2v^2)\le\rho\le v(1-c_2v^2+\frac32c_2^2v^4)$ and $0\le\rho-v(1-c_2v^2)\le v^5/384$ with
+$c_2=$ \texttt{betaU x / 2}; this is equivalent since $v>0$.
 (3) The strict inequalities of Remark~\ref{rem:sharp}(d) and the equality case of
 Theorem~\ref{thm:lowerG} are not formalized.
 (4) No external result enters as a hypothesis: the mean value theorem, the fundamental theorem of
-calculus and the power series of $\sinh$ and $\exp$ are taken from Mathlib.
-A non-vacuity check (\texttt{atm\_solution} and an \texttt{example} applying
-\texttt{ratio\_strictAnti} at $x=0$) shows that the hypotheses are satisfiable.
+calculus, the derivatives of the elementary functions and the power series of $\sinh$ and $\exp$
+are taken from Mathlib. In the proof of Lemma~\ref{lem:elem2}(vi) the Lean version uses the bound
+$F(\varepsilon)\ge-\varepsilon^2/6$ ($\varepsilon>0$) instead of the limit $F(0+)=0$.
+A non-vacuity check (\texttt{atm\_solution} and \texttt{example}s applying
+\texttt{ratio\_strictAnti} and \texttt{lower\_bound\_taylor} at $x=0$) shows that the hypotheses
+are satisfiable.
 
 \section{Numerical experiments}\label{sec:num}
 
