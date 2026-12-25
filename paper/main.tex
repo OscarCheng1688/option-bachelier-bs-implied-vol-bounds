@@ -39,8 +39,9 @@ We prove that for all strikes and all volatility levels
 where $G(v)=\sqrt{2\pi}\,(2\Phi(v/2)-1)$ and
 $\beta(x)=2x^{-2}\ln\bigl(\sinh(x/2)/(x/2)\bigr)\in(0,1/12]$; the lower bound is an equality
 at the money. We give a second family of lower bounds that agrees with the upper bound to
-second order in $v$, prove that $v\mapsto R(x,v)$ is strictly decreasing, and show that the
-second-order Taylor polynomial is a lower bound:
+second order in $v$, prove that $R$ is strictly decreasing in $v$ and strictly increasing in
+$|x|$ (so that $G(v)/v$ and $1$ are the infimum and the supremum of $R$ over all strikes), and
+show that the second-order Taylor polynomial is a lower bound:
 \[
   0\;\le\;R-\Bigl(1-\frac{\beta(x)}{2}v^2\Bigr)\;\le\;\frac38\beta(x)^2v^4\;\le\;\frac{v^4}{384}
   \qquad(x\in\R,\ v>0),
@@ -105,6 +106,9 @@ Let $\beta(x)=2\ln S(x)/x^2$ ($\beta(0)=1/12$) and $G(v)=\int_0^v e^{-w^2/8}\,dw
   strike ($O(v^4)=O(T^2)$ for fixed $\sB$, instead of $O(T^2\ln T)$ for a fixed strike). The key
   step is the scalar inequality $1+\ln S(x)\ge\sqrt{1+x^2/12}$ (Lemma~\ref{lem:elem2}(vi)).
 \item Corollary~\ref{cor:inverse}: bounds for $\sB$ in terms of $\sN$.
+\item Theorem~\ref{thm:strike}: for fixed $v$, $R$ is strictly increasing in $|x|$, from $G(v)/v$
+  at the money to $1$ as $|x|\to\infty$. Hence $G(v)/v\le R<1$ are the best bounds that are
+  uniform in the strike.
 \end{itemize}
 All results concern the Black and Bachelier pricing \emph{formulas}; no statement about market
 data is made. The method (Section~\ref{sec:prelim}) is elementary: differentiating both pricing
@@ -193,6 +197,9 @@ $\rho(x,\sB\sqrt T)=\sN\sqrt T/L$, so that
   R:=\frac{\sN}{L\,\sB}=\frac{\rho(x,v)}{v},\qquad v=\sB\sqrt T,
 \]
 depends only on $(x,v)$; $R(x,v)=R(-x,v)$.
+\item[(d)] For fixed $x$, the map $w\mapsto\rho(x,w)$, extended by $\rho(x,0)=0$, is continuous on
+$[0,\infty)$ and differentiable on $(0,\infty)$, with
+$S(x)\,\varphi\bigl(x/\rho(x,w)\bigr)\,\partial_w\rho(x,w)=\varphi(x/w)\,e^{-w^2/8}$.
 \end{enumerate}
 \end{lemma}
 
@@ -210,6 +217,11 @@ volatilities exist and are unique. If $b(v)=c=n(s)$, Lemma~\ref{lem:tv} gives
 $\sqrt{FK}\,B(x,v)=L\,A(x,s/L)$; dividing by $\sqrt{FK}$ and using $L=\sqrt{FK}S(x)$ gives
 \eqref{eq:ivp} with $\rho=s/L$. By uniqueness in (b), $\rho(x,v)=s/L$. Evenness follows from the
 evenness of $S$, $A$, $B$ in $x$.
+(d) By (a), $a=A(x,\cdot)$ is a continuous strictly increasing bijection of $[0,\infty)$ onto
+itself, so $a^{-1}$ is continuous, and $\rho(x,w)=a^{-1}\bigl(B(x,w)/S(x)\bigr)$ is continuous in
+$w\ge0$ (with $B(x,0)=0$). For $w>0$, $\rho=\rho(x,w)>0$ and $a$ is differentiable at $\rho$ with
+$a'(\rho)=\varphi(x/\rho)>0$; hence $a^{-1}$ is differentiable at $a(\rho)$ with derivative
+$1/\varphi(x/\rho)$, and the chain rule gives the formula.
 \end{proof}
 
 \begin{remark}[satisfiability at the money]\label{rem:atm}
@@ -383,6 +395,14 @@ then $v\le G^{-1}(\rho)$. In terms of volatilities, with $\nu=\sN\sqrt T/L$:
 \]
 \end{corollary}
 
+\begin{theorem}[monotonicity in the strike]\label{thm:strike}
+For fixed $v>0$, the function $x\mapsto R(x,v)$ is even and strictly increasing on $[0,\infty)$,
+with $R(0,v)=G(v)/v$ and $R(x,v)\to1$ as $|x|\to\infty$. Consequently $\inf_xR(x,v)=G(v)/v$,
+attained only at $x=0$, and $\sup_xR(x,v)=1$, not attained: the bounds $G(v)/v\le R<1$ of
+Theorems~\ref{thm:lowerG} and \ref{thm:upper} are the best bounds that hold uniformly in the
+strike.
+\end{theorem}
+
 \begin{remark}[sharpness]\label{rem:sharp}
 (a) The upper bound of Theorem~\ref{thm:upper}, the lower bound of Corollary~\ref{cor:explicit}
 (for fixed $x\ne0$) and, by Theorem~\ref{thm:uniform}, $R$ itself all have the expansion
@@ -392,7 +412,8 @@ order for every $x$, including $x=0$, where it reads $G(v)\ge v-v^3/24$. (b) As 
 solution $\rho_\infty$ of $S(x)A(x,\rho_\infty)=B(x,\infty)=e^{-|x|/2}$, so $R\sim\rho_\infty/v$;
 both bounds are also of order $1/v$, but not sharp. (c) By Lemma~\ref{lem:elem2}(v) the upper
 bound $(1+\beta(x)v^2)^{-1/2}$ is strictly increasing in $|x|$, from $(1+v^2/12)^{-1/2}$ at
-$x=0$ to $1$ as $|x|\to\infty$, while the lower bound $G(v)/v$ does not depend on $x$.
+$x=0$ to $1$ as $|x|\to\infty$, while the lower bound $G(v)/v$ does not depend on $x$; by
+Theorem~\ref{thm:strike}, $R$ itself increases from $G(v)/v$ to $1$.
 (d) Strictness: for $x\ne0$ the inequalities of Theorems~\ref{thm:upper} and \ref{thm:lowerG}
 are strict (see the proofs).
 \end{remark}
@@ -507,6 +528,29 @@ $[0,\infty)$ onto $[0,\sqrt{2\pi})$, $\rho<\sqrt{2\pi}$ implies $v\le G^{-1}(\rh
 $\rho=\sN\sqrt T/L$ and $v=\sB\sqrt T$.
 \end{proof}
 
+\begin{proof}[Proof of Theorem~\ref{thm:strike}]
+Evenness is Lemma~\ref{lem:ivp}(c), and $R(0,v)=G(v)/v$ is Remark~\ref{rem:atm}. Let
+$0\le x_1<x_2$ and put $\theta(w)=\rho(x_2,w)$ for $w\in[0,v]$. By Lemma~\ref{lem:ivp}(b),(d),
+$\theta$ is continuous, $\theta(0)=0$, $\theta>0$ on $(0,v]$, and $\theta$ is differentiable on
+$(0,v)$ with $S(x_2)\varphi(x_2/\theta(w))\theta'(w)=\varphi(x_2/w)e^{-w^2/8}$. Put
+$q(w)=\theta(w)^{-2}-w^{-2}$. By Theorem~\ref{thm:upper} at $(x_2,w)$, with strict inequality
+since $x_2\ne0$ (Remark~\ref{rem:sharp}(d)), $q(w)>\beta(x_2)$ for $w\in(0,v)$. Since
+$\varphi(a/\theta(w))=\varphi(a/w)\,e^{-a^2q(w)/2}$ for every $a\in\R$,
+\[
+  S(x_1)\,\varphi\Bigl(\frac{x_1}{\theta(w)}\Bigr)\theta'(w)
+  =\varphi\Bigl(\frac{x_1}w\Bigr)e^{-w^2/8}\,e^{E(w)},\qquad
+  E(w)=\ln S(x_1)-\ln S(x_2)+\frac{x_2^2-x_1^2}2\,q(w).
+\]
+With $q(w)>\beta(x_2)$, $\ln S(x_2)=\beta(x_2)x_2^2/2$ and $\ln S(x_1)=\beta(x_1)x_1^2/2$ we get
+$E(w)>\frac12\bigl(\beta(x_1)-\beta(x_2)\bigr)x_1^2\ge0$ by Lemma~\ref{lem:elem2}(v). Thus
+$\theta$ satisfies the hypothesis of Lemma~\ref{lem:comp}(a) with $x=x_1$ and $c=S(x_1)$, with
+strict inequality on $(0,v)$; so $D'>0$ in the proof of Lemma~\ref{lem:comp}, $D(v)>0$, and
+$\rho(x_1,v)<\theta(v)=\rho(x_2,v)$. Finally, for $x\ne0$, Theorem~\ref{thm:upper} and
+Corollary~\ref{cor:explicit} give $(1+\beta_1v^2)^{-1/2}\le R(x,v)<1$ with
+$\beta_1=\beta(x)+v^2/(4x^2)$, and $\beta_1\to0$ as $|x|\to\infty$ because $\beta(x)\le1/|x|$
+(Lemma~\ref{lem:elem2}(v)).
+\end{proof}
+
 \section{Formalization}\label{sec:formal}
 
 The Lean~4 development (directory \texttt{lean/}, Mathlib \cite{mathlib} as the only
@@ -524,7 +568,7 @@ Paper & Lean declaration & Extent\\
 \midrule
 Lemma~\ref{lem:tv} & --- & paper only\\
 Lemma~\ref{lem:ivp}(a) & \texttt{bachTV\_strictMonoOn}, \texttt{blackTV\_strictMonoOn} & strict monotonicity\\
-Lemma~\ref{lem:ivp}(b),(c) & --- & paper only\\
+Lemma~\ref{lem:ivp}(b)--(d) & --- & paper only\\
 Remark~\ref{rem:atm} & \texttt{atm\_solution} & formalized\\
 Lemma~\ref{lem:comp} & \texttt{super\_comparison}, \texttt{sub\_comparison} & formalized\\
 Lemma~\ref{lem:elem} & \texttt{sinh\_le\_mul\_exp\_sq}, \texttt{log\_sfac\_le}, \texttt{betaU\_le} & formalized\\
@@ -535,6 +579,7 @@ Theorem~\ref{thm:lowerq} & \texttt{lower\_bound\_quadratic} & formalized\\
 Corollary~\ref{cor:explicit} & \texttt{lower\_bound\_explicit} & formalized\\
 Theorem~\ref{thm:mono} & \texttt{ratio\_strictAnti} & formalized\\
 Theorem~\ref{thm:uniform}, Cor.~\ref{cor:inverse} & --- & paper only\\
+Theorem~\ref{thm:strike} & --- & paper only\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -567,7 +612,7 @@ On all $132$ grid points we found no violation of Theorems~\ref{thm:upper}, \ref
 Corollary~\ref{cor:explicit}, and of Theorem~\ref{thm:lowerq} with the smallest admissible
 $\beta'$ (computed by bisection), and of Theorem~\ref{thm:uniform}.
 Along each row and column of the grid, $R$ was strictly decreasing in
-$v$ (Theorem~\ref{thm:mono}) and strictly increasing in $x$ (Conjecture~\ref{conj:x}). On a finer
+$v$ (Theorem~\ref{thm:mono}) and strictly increasing in $x$ (Theorem~\ref{thm:strike}). On a finer
 $v$-grid ($v\in\{0.05,0.1,0.25,0.5,0.75,1\}$) the quantity $(R-1+c_2(x)v^2)/v^4$ ranged in
 $[9.6\cdot10^{-5},\,1.5624\cdot10^{-3}]$, compared with the proven range $[0,1/384]$; its
 maximum is close to $1/640$, the
@@ -583,17 +628,17 @@ an error of order $v^2$ (last block of the script).
 
 \section{Limitations and open questions}\label{sec:open}
 
-\begin{conjecture}\label{conj:x}
-For fixed $v>0$, $x\mapsto R(x,v)$ is strictly increasing on $[0,\infty)$.
-\end{conjecture}
-
-This is consistent with Theorem~\ref{thm:lowerG} (the minimum $G(v)/v$ is attained at $x=0$),
-with Remark~\ref{rem:sharp}(c), and with the numerical experiments, but we have no proof.
-
-Further limitations: the constant $1/384$ in Theorem~\ref{thm:uniform} is not optimal (numerically
-the largest value of $(R-1+c_2v^2)/v^4$ on our grid is close to $1/640$, the coefficient of $v^4$ in $G(v)/v$); the
-bounds are not sharp as $v\to\infty$; and the results concern the two pricing formulas only
-(zero rate or forward prices, no dividends beyond their effect on the forward).
+(1) The constant $1/384$ in Theorem~\ref{thm:uniform} is not optimal. The largest value of
+$(R-1+c_2v^2)/v^4$ found numerically (Section~\ref{sec:num}) is $1.5624\cdot10^{-3}$, just below
+$1/640=1.5625\cdot10^{-3}$, the coefficient of $v^4$ in $G(v)/v=1-v^2/24+v^4/640-\dots$ (the case
+$x=0$, $v\to0$). We do not know whether $\sup_{x,v}(R-1+c_2(x)v^2)/v^4=1/640$.
+(2) The bounds are not sharp as $v\to\infty$ (Remark~\ref{rem:sharp}(b)).
+(3) Lemma~\ref{lem:tv}, Lemma~\ref{lem:ivp}(b)--(d), Lemma~\ref{lem:elem2}(iv),(v),
+Corollary~\ref{cor:inverse} and Theorem~\ref{thm:strike} are not formalized. A formal proof of
+Theorem~\ref{thm:strike} along the lines above needs the differentiability of
+$w\mapsto\rho(x,w)$ (Lemma~\ref{lem:ivp}(d)) in Lean.
+(4) The results concern the two pricing formulas only (zero rate or forward prices, no dividends
+beyond their effect on the forward).
 
 \bibliographystyle{amsplain}
 \bibliography{refs}

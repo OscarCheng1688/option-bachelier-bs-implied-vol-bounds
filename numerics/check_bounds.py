@@ -84,7 +84,7 @@ for xs_ in xs:
         viol['T36_hi'] += not (e <= mp.mpf(3) / 2 * c * c * v ** 4)  # Theorem 3.6, upper (all v)
 print('grid', len(xs), 'x', len(vs), 'violations:', viol)
 
-# monotonicity in v (Theorem 3.5) and in x (conjecture) on the grid
+# monotonicity in v (Theorem 3.5) and in x (Theorem 3.8) on the grid
 mono_v = sum(1 for xs_ in xs for i in range(len(vs) - 1)
              if not Rtab[(xs_, vs[i + 1])] < Rtab[(xs_, vs[i])])
 mono_x = sum(1 for vs_ in vs for i in range(len(xs) - 1)

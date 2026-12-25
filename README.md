@@ -21,10 +21,11 @@ which depends only on `(x, v)` (Lemma 2.2), and proves bounds that hold for **al
   `0 ≤ R − (1 − β(x)v²/2) ≤ (3/8)β(x)²v⁴ ≤ v⁴/384` (strike-uniform second-order expansion;
   the second-order Taylor polynomial is a lower bound).
 * Corollary 3.7: bounds for `σ_B` in terms of `σ_N`.
+* Theorem 3.8: for fixed `v`, `R` is strictly increasing in `|x|`, from `G(v)/v` at the money to
+  `1` as `|x| → ∞`; so `G(v)/v ≤ R < 1` are the best bounds that hold uniformly in the strike.
 
 All statements are about the Black and Bachelier pricing formulas (pure mathematics); no market
-data is used. The monotonicity of `R` in `|x|` is stated as a conjecture in Section 7 of the
-paper and is supported by numerical experiments only.
+data is used.
 
 ## Status
 
@@ -48,6 +49,7 @@ correspondence between paper statements and Lean declarations.
 | C9 | Monotonicity in v (Theorem 3.5) | yes | formalized | not yet reviewed |
 | C10 | Uniform second-order expansion (Theorem 3.6) | yes | not formalized (paper only) | not yet reviewed |
 | C11 | Inverse bounds (Corollary 3.7) | yes | not formalized (paper only) | not yet reviewed |
+| C13 | Monotonicity in the strike (Theorem 3.8) | yes | not formalized (paper only) | not yet reviewed |
 
 "Formalized" refers to the statement about solutions of the implied-volatility equation
 `S(x) A(x, ρ) = B(x, v)`; its identification with implied volatilities (Lemmas 2.1–2.2) is in

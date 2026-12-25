@@ -15,7 +15,7 @@ Lean for `ρ = R v` (equivalent since `v > 0`).
 | ID | Paper location | Mathematical statement | Lean declaration | Status | Notes |
 |----|----------------|------------------------|------------------|--------|-------|
 | C1 | Lemma 2.1 | Black time value `= √(FK) B(x, σ_B√T)`; Bachelier time value `= L A(x, σ_N√T/L)` | — | paper-only | |
-| C2 | Lemma 2.2 | (a) `A(x,·)`, `B(x,·)` continuous, strictly increasing on `[0,∞)`; (b) unique solution `ρ(x,v) > 0` of (1); (c) `ρ(x, σ_B√T) = σ_N√T/L`, so `R` depends only on `(x, v)` | `bachTV_strictMonoOn`, `blackTV_strictMonoOn` | partial | Only the strict monotonicity in (a) is formalized. |
+| C2 | Lemma 2.2 | (a) `A(x,·)`, `B(x,·)` continuous, strictly increasing on `[0,∞)`; (b) unique solution `ρ(x,v) > 0` of (1); (c) `ρ(x, σ_B√T) = σ_N√T/L`, so `R` depends only on `(x, v)`; (d) `w ↦ ρ(x,w)` is continuous on `[0,∞)`, differentiable on `(0,∞)`, `S φ(x/ρ) ∂_wρ = φ(x/w) e^{-w²/8}` | `bachTV_strictMonoOn`, `blackTV_strictMonoOn` | partial | Only the strict monotonicity in (a) is formalized. |
 | C0 | Remark 2.3 | At `x = 0`, `ρ = G(v)` solves (1) (satisfiability of the hypotheses) | `atm_solution` | formalized | Also an `example` applying `ratio_strictAnti` at `x = 0` (`Monotone.lean`). |
 | C3 | Lemma 2.4 | Comparison principle for super-/sub-solutions `θ` of `c φ(x/θ) θ' = φ(x/w) e^{-w²/8}` | `super_comparison`, `sub_comparison` | formalized | |
 | C4 | Lemma 2.5 | (i) `sinh y ≤ y e^{y²/6}` (`y ≥ 0`); (ii) `log S(x) ≤ x²/24`, `0 ≤ β(x) ≤ 1/12`; (iii) `(1+βw²)^{3/2} ≤ e^{w²/8}` for `0 ≤ β ≤ 1/12` | `sinh_le_mul_exp_sq`, `log_sfac_le`, `betaU_le` (and `betaU_nonneg`, `quad_three_halves_le`) | formalized | (iii) is `quad_three_halves_le` in `Elementary.lean`. |
@@ -27,7 +27,8 @@ Lean for `ρ = R v` (equivalent since `v > 0`).
 | C9 | Theorem 3.5 | `0 < v₁ < v₂` ⇒ `ρ₂/v₂ < ρ₁/v₁` | `ratio_strictAnti` | formalized | Stated for two solutions of (1). |
 | C10 | Theorem 3.6 | For all `x` and all `v > 0`: `0 ≤ R − (1 − c₂(x)v²) ≤ (3/2)c₂(x)²v⁴ ≤ v⁴/384` | — | paper-only | Upper half: C5 and an algebraic inequality. Lower half: C3 with the sub-solution `θ(w) = w(1 − c₂w²)` and C12(vi). (Changed in this version: the earlier statement had lower remainder `−v⁴/500` and required `v ≤ 1`.) |
 | C11 | Corollary 3.7 | `ρ < β(x)^{-1/2}`, `v ≥ ρ/√(1−β(x)ρ²)`, and `v ≤ G^{-1}(ρ)` if `ρ < √(2π)` | — | paper-only | Direct consequence of C5, C6. |
+| C13 | Theorem 3.8 | For fixed `v > 0`, `x ↦ R(x,v)` is even and strictly increasing on `[0,∞)`, `R(0,v) = G(v)/v`, `R(x,v) → 1` as `\|x\| → ∞` | — | paper-only | Proof: C3(a) with the super-solution `θ = ρ(x₂, ·)` for the `x₁`-equation (`0 ≤ x₁ < x₂`), using C5 (strict form), C12(v) and C2(d). Former Conjecture 7.1. |
 
-Conjecture 7.1 (`R` increasing in `|x|`) is **not** claimed; it is supported by numerical
-experiments only (paper, Section 6). The inequality `R ≥ 1 − c₂(x)v²`, stated as a conjecture in
-an earlier version, is now the lower half of Theorem 3.6 (C10) with a proof in the paper.
+The paper contains no conjectures in this version. The two statements that were conjectures in
+an earlier version now have proofs in the paper: `R ≥ 1 − c₂(x)v²` is the lower half of
+Theorem 3.6 (C10), and the monotonicity of `R` in `|x|` is Theorem 3.8 (C13).
