@@ -53,3 +53,5 @@ C12 ImpliedVolBounds.log_sfac_ge_quartic
 C5  ImpliedVolBounds.lt_self_of_sol
 C11 ImpliedVolBounds.inverse_bounds
 C11 ImpliedVolBounds.le_of_Gfun_eq
+C5  ImpliedVolBounds.upper_bound_strict
+C12 ImpliedVolBounds.betaU_continuous
