@@ -9,3 +9,4 @@ import ImpliedVolBounds.Sharp
 import ImpliedVolBounds.Optimal
 import ImpliedVolBounds.Strike
 import ImpliedVolBounds.StrikeStrict
+import ImpliedVolBounds.Corollaries
