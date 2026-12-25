@@ -29,3 +29,11 @@ C12 ImpliedVolBounds.sq_one_add_log_sfac_le
 C14 ImpliedVolBounds.upper_bound_sharp
 C14 ImpliedVolBounds.sharp_remainder
 C14 ImpliedVolBounds.sharp_remainder_640
+C2  ImpliedVolBounds.exists_solution
+C2  ImpliedVolBounds.solution_unique
+C2  ImpliedVolBounds.existsUnique_solution
+C0  ImpliedVolBounds.atm_eq_Gfun
+C14 ImpliedVolBounds.Gfun_ge_septic
+C14 ImpliedVolBounds.sharp_atm_lower
+C14 ImpliedVolBounds.sharp_constant_optimal
+C14 ImpliedVolBounds.sharp_constant_sSup

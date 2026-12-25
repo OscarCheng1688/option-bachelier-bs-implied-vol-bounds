@@ -6,3 +6,4 @@ import ImpliedVolBounds.Monotone
 import ImpliedVolBounds.Langevin
 import ImpliedVolBounds.Taylor
 import ImpliedVolBounds.Sharp
+import ImpliedVolBounds.Optimal
