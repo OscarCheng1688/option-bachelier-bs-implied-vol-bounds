@@ -1,0 +1,32 @@
+# 研究仓库自带的 Lean 检查：每次推送在 GitHub 的服务器上编译（4 核 / 16 GB，公开仓库免费）。
+# 由 /srv/pde-lab/bin/new-lean-project.sh 生成；研究助手用 ci-check.sh 等待并读取结果。
+name: lean
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: 构建与检查
+        run: |
+          rc=0
+          bash .github/pde-check-lean.sh lean "$GITHUB_WORKSPACE/lean-check.md" || rc=$?
+          cat lean-check.md >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lean-check
+          path: lean-check.md

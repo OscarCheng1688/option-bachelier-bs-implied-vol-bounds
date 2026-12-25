@@ -1,0 +1,49 @@
+This repository was generated automatically by an AI research assistant. Its claims are under independent review and have not been peer reviewed. It is mathematical research, not financial advice.
+
+# Sharp two-sided bounds between Bachelier and Black–Scholes implied volatilities
+
+**Problem.** For a call with forward `F > 0`, strike `K > 0` and maturity `T > 0`, let `σ_B` be the
+Black (lognormal) implied volatility and `σ_N` the Bachelier (normal) implied volatility of the
+same price. Put `x = log(F/K)`, `v = σ_B √T`, and let `L = (F − K)/log(F/K)` be the logarithmic
+mean of `F` and `K` (`L = F` at the money). The paper studies the ratio
+
+    R(x, v) = σ_N / (L σ_B),
+
+which depends only on `(x, v)`, and proves bounds that hold for **all** strikes and all
+volatility levels:
+
+* Theorem 3.1: `R ≤ (1 + β(x) v²)^(-1/2) < 1`, where `β(x) = 2 log S(x) / x²`,
+  `S(x) = sinh(x/2)/(x/2)`, `β(0) = 1/12`.
+* Theorem 3.2: `R ≥ G(v)/v`, where `G(v) = √(2π)(2Φ(v/2) − 1)`; equality holds iff `x = 0`.
+* Theorem 3.3 and Corollary 3.4: lower bounds of the form `R ≥ (1 + β v²)^(-1/2)`.
+* Theorem 3.5: `v ↦ R(x, v)` is strictly decreasing.
+
+All statements are about the Black and Bachelier pricing formulas (pure mathematics); no market
+data is used.
+
+## Status
+
+| ID | Statement | Complete proof in paper | Lean | Review |
+|----|-----------|-------------------------|------|--------|
+| C1 | Time-value integral representations (Lemmas 2.1–2.2) | in progress | not formalized (paper only) | not yet reviewed |
+| C2 | Implied-vol equation, uniqueness (Lemma 2.3) | in progress | partial (uniqueness) | not yet reviewed |
+| C3 | Comparison principle (Lemma 2.4) | in progress | pending CI | not yet reviewed |
+| C4 | Elementary inequalities (Lemma 2.5) | in progress | pending CI | not yet reviewed |
+| C5 | Upper bound (Theorem 3.1) | in progress | pending CI | not yet reviewed |
+| C6 | Lower bound by G (Theorem 3.2) | in progress | pending CI | not yet reviewed |
+| C7 | Quadratic lower bound (Theorem 3.3) | in progress | pending CI | not yet reviewed |
+| C8 | Explicit lower bound (Corollary 3.4) | in progress | pending CI | not yet reviewed |
+| C9 | Monotonicity in v (Theorem 3.5) | in progress | pending CI | not yet reviewed |
+
+See `CLAIMS.md` for the exact correspondence between paper statements and Lean declarations.
+
+## Reproducing the Lean build
+
+```
+cd lean
+lake exe cache get
+lake build
+```
+
+The Lean project depends only on the official Lean toolchain and Mathlib (version pinned in
+`lean/lakefile.toml`).

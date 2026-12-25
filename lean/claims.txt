@@ -1,0 +1,17 @@
+# root: ImpliedVolBounds
+# Each line: ClaimID  full declaration name
+C2  ImpliedVolBounds.bachTV_strictMonoOn
+C2  ImpliedVolBounds.blackTV_strictMonoOn
+C3  ImpliedVolBounds.super_comparison
+C3  ImpliedVolBounds.sub_comparison
+C4  ImpliedVolBounds.sinh_le_mul_exp_sq
+C4  ImpliedVolBounds.log_sfac_le
+C4  ImpliedVolBounds.betaU_le
+C5  ImpliedVolBounds.upper_bound
+C5  ImpliedVolBounds.le_self_of_sol
+C6  ImpliedVolBounds.Gfun_le
+C6  ImpliedVolBounds.lower_bound_G
+C7  ImpliedVolBounds.lower_bound_quadratic
+C8  ImpliedVolBounds.lower_bound_explicit
+C9  ImpliedVolBounds.ratio_strictAnti
+C0  ImpliedVolBounds.atm_solution
