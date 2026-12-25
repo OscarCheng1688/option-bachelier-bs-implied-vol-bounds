@@ -56,8 +56,8 @@ correspondence between paper statements and Lean declarations.
 | C14 | Optimal fourth-order constant 1/640 (Theorem 3.9) | yes | formalized (upper bound and optimality, `Sharp.lean`, `Optimal.lean`) | not yet reviewed |
 
 "Formalized" refers to the statement about solutions of the implied-volatility equation
-`S(x) A(x, ρ) = B(x, v)`; its identification with implied volatilities (Lemmas 2.1–2.2) is in
-the paper only.
+`S(x) A(x, ρ) = B(x, v)`, whose unique solvability (Lemma 2.2(b)) is formalized; its
+identification with implied volatilities (Lemma 2.1, Lemma 2.2(c)) is in the paper only.
 
 ## Layout
 
