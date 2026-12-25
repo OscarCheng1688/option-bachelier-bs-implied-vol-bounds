@@ -13,7 +13,7 @@ With `c₂ = β(x)/2` (`betaU x / 2`) and `ρ = R v`:
 * `sharp_remainder`, `sharp_remainder_640`: `0 ≤ ρ - v (1 - c₂ v²) ≤ min ((3/2) c₂²) (1/640) · v⁵`
   and `≤ v⁵/640`, i.e. `0 ≤ R - (1 - c₂ v²) ≤ min ((3/2) c₂², 1/640) v⁴`.
 
-The optimality of `1/640` (the expansion of `G(v)/v` at `x = 0`) is not formalized.
+The optimality of `1/640` is formalized in `Optimal.lean` (`sharp_constant_sSup`).
 -/
 
 namespace ImpliedVolBounds

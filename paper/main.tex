@@ -85,7 +85,12 @@ the small-maturity expansion
 \]
 with $S(x)=\sinh(x/2)/(x/2)$ in our notation, and at the money the exact relation
 $\sN=F\sqrt{2\pi/T}\,\mathrm{erf}\bigl(\sB\sqrt T/(2\sqrt2)\bigr)$, equivalently $R=G(v)/v$.
-The remainder in \cite{Gru11} is asymptotic, for a fixed strike, without an explicit constant.
+The remainder in \cite{Gru11} is asymptotic, for a fixed strike, without an explicit constant;
+Grunspan notes that the leading-order relation $\sN\approx L\sB$ was implicit in the SABR
+literature \cite[Note~3]{Gru11}. Earlier, Hagan and Woodward
+\cite{HW99} derived by singular perturbation explicit approximate formulas for the Black implied
+volatility of models $dF=\alpha(t)A(F)\,dW$, which include the normal model ($A\equiv1$); these are
+approximations without error bounds.
 Choi, Kwak, Tee and Wang \cite[\S4.2]{CKTW22} list the exact at-the-money conversion and two
 approximate conversion formulas (one of them equivalent to the second-order formula above),
 supported by numerical experiments. Baviera and Massaria \cite{BM25} study the wing asymptotics
@@ -457,7 +462,8 @@ $1-c_2(x)v^2+O(v^4)$, so these bounds are sharp to second order; Theorem~\ref{th
 identity at $x=0$. The lower bound $1-c_2(x)v^2$ of Theorem~\ref{thm:uniform} is sharp to second
 order for every $x$, including $x=0$, where it reads $G(v)\ge v-v^3/24$. (b) As $v\to\infty$ with $x$ fixed, $\rho(x,v)$ converges to the finite
 solution $\rho_\infty$ of $S(x)A(x,\rho_\infty)=B(x,\infty)=e^{-|x|/2}$, so $R\sim\rho_\infty/v$;
-both bounds are also of order $1/v$, but not sharp. (c) By Lemma~\ref{lem:elem2}(v) the upper
+both bounds are also of order $1/v$; for $x\ne0$ they are not sharp (for $x=0$ the lower bound is
+an identity). (c) By Lemma~\ref{lem:elem2}(v) the upper
 bound $(1+\beta(x)v^2)^{-1/2}$ is strictly increasing in $|x|$, from $(1+v^2/12)^{-1/2}$ at
 $x=0$ to $1$ as $|x|\to\infty$, while the lower bound $G(v)/v$ does not depend on $x$; by
 Theorem~\ref{thm:strike}, $R$ itself increases from $G(v)/v$ to $1$.
@@ -683,8 +689,9 @@ and $324000\,\gamma^2\,(4b_0a-b_1^2)=\sum_{j=0}^8a_j\tau^j$ with
 \end{aligned}
 \]
 Since $a_1>0$ and $\sum_{j=2}^8|a_j|<76253<139314<a_0$, this is positive for $\tau\in[0,1]$. (The
-expansions in Steps 2 and 5 are routine; we also checked them with the computer algebra system
-SymPy.)
+expansions in Steps 2 and 5 are routine; they are verified by the \texttt{ring} tactic in the Lean
+proof, lemmas \texttt{sharp\_poly}, \texttt{sharp\_EP} and \texttt{sharp\_core}; see
+Section~\ref{sec:formal}.)
 
 \emph{Step 6: conclusion.} Let $s>0$. If $H(s)\le0$, then $\Lambda(s)\ge0\ge\ell H(s)$ by Step 4.
 If $H(s)>0$, Steps 3, 2, 5 and 4 give
@@ -847,10 +854,21 @@ an error of order $v^2$ (last block of the script).
 
 \section{Limitations and open questions}\label{sec:open}
 
-(1) Theorem~\ref{thm:sharp4} gives the optimal strike-uniform constant at order $v^4$. We
-have not determined the $x$-dependent coefficient of $v^4$ in the expansion of $R(x,v)$ as
-$v\to0$, nor optimal strike-uniform bounds at higher orders.
-(2) The bounds are not sharp as $v\to\infty$ (Remark~\ref{rem:sharp}(b)).
+(1) Theorem~\ref{thm:sharp4} gives the optimal strike-uniform constant at order $v^4$. A formal
+expansion of \eqref{eq:ivp} in powers of $v$, which we have not justified, gives
+$R(x,v)=1-c_2(x)v^2+c_4(x)v^4+O(v^6)$ with
+\[
+  c_4(x)=\tfrac32\,c_2(x)^2-\frac{1/8-3c_2(x)}{x^2}\quad(x\ne0),\qquad c_4(0)=\tfrac1{640}
+\]
+(this formula was pointed out in an independent review of an earlier version of this paper). The
+script \texttt{numerics/check\_c4.py} confirms it numerically: for $x\in\{0.5,1,2\}$ the difference
+$v^{-4}(R-1+c_2v^2)-c_4(x)$ is about $-1.8\cdot10^{-6}$ at $v=0.2$ and about $-4\cdot10^{-7}$ at
+$v=0.1$, consistent with an $O(v^2)$ error. In this form $c_4\ge0$ is equivalent to
+Lemma~\ref{lem:elem2}(vi) and $c_4\le1/640$ to Lemma~\ref{lem:elem2}(vii), which explains the role
+of these two inequalities in Theorems~\ref{thm:uniform} and~\ref{thm:sharp4}. A rigorous proof of
+this expansion with an explicit remainder, and optimal strike-uniform bounds at higher orders, are
+open.
+(2) For $x\ne0$ the bounds are not sharp as $v\to\infty$ (Remark~\ref{rem:sharp}(b)).
 (3) Lemma~\ref{lem:tv} and Lemma~\ref{lem:ivp}(c), which relate the integrals $A$ and $B$ to the
 Black and Bachelier pricing formulas, and Remark~\ref{rem:sharp}(a)--(c) are not formalized.
 (4) The results concern the two pricing formulas only (zero rate or forward prices, no dividends
